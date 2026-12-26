@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collectives prep book</title>
+<meta name="claude:search" content="A 50-minute interactive home session that prepares students for a class on collective communication in distributed AI training. Students recall how an LLM is trained with a short video, see why training is split across GPUs, explore the main collectives, and step through a ring all-reduce animation and the alpha-beta cost model, with a check question in each of seven steps. A second view holds projector demos for class. It looks like a clean step-by-step web book with a progress bar, white pages, black type and vermilion highlights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ede9);--mut:light-dark(#5b5b5b,#b8aea8);
+--line:light-dark(#e4e1df,#3a302c);--soft:light-dark(#f6f4f2,#1d1613);--acc:#ff4a1c;--acc2:light-dark(#c9320d,#ff7a55);
+--accsoft:light-dark(#fff0eb,#3a1a10);--ok:light-dark(#137a3e,#5fd08f);--oksoft:light-dark(#e8f6ee,#123222);--bad:light-dark(#b42318,#ff8a80);
+--g0:#2563eb;--g1:#0d9488;--g2:#9333ea;--g3:#d97706;--g4:#db2777;--g5:#64748b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=number],select,textarea{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+a{color:var(--acc2)}
+sub{font-size:.7em}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+/* cover */
+.cover{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:28px;align-items:center;padding:48px 0 24px}
+.cover h1{font-size:clamp(40px,7vw,64px)}
+.cover p.lede{font-size:19px;color:var(--mut);margin:16px 0 0}
+.cover svg{width:100%;height:auto}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+.part{border:2px solid var(--line);border-radius:14px;padding:16px;border-top:6px solid var(--ink)}
+.part small{color:var(--mut);font-weight:600}
+.part h3{font-size:22px;margin:4px 0 6px}
+.part p{margin:0;font-size:15px}
+.startrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0 36px}
+.startrow span{color:var(--mut)}
+@media(max-width:720px){.cover{grid-template-columns:1fr;padding-top:28px}.parts{grid-template-columns:1fr}}
+/* step chrome */
+header.top{position:sticky;top:0;background:var(--bg);z-index:5;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.toprow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.toprow b{font-family:"Sofia Sans Condensed",sans-serif;font-size:17px}
+.toprow span{color:var(--mut)}
+.prog{display:flex;gap:4px;margin-top:8px}
+.prog i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.prog .pg{border:0;background:transparent;padding:8px 0;min-height:0;border-radius:0}
+.prog .pg:hover i{background:var(--acc2)}
+.prog i.done{background:var(--mut)}.prog i.cur{background:var(--acc)}
+.stephead{display:flex;gap:18px;align-items:baseline;margin:30px 0 18px}
+.stephead .n{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:72px;line-height:.9;color:var(--acc)}
+.stephead h1{font-size:clamp(30px,5vw,44px)}
+.readbox{border:2px solid var(--ink);border-radius:14px;padding:16px 18px;margin-bottom:22px}
+.readbox>p.lead{font-weight:600;margin:0 0 10px}
+details.q{border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+details.q summary{padding:10px 14px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+details.q summary small{color:var(--mut);font-weight:500}
+blockquote{margin:0 14px 12px;padding:10px 14px;background:var(--bg);border-left:4px solid var(--acc);font-family:Georgia,"Times New Roman",serif;font-size:16px}
+.cite{display:block;font-family:"Instrument Sans",sans-serif;font-size:13px;color:var(--mut);margin-top:6px}
+.readbox button{margin-top:12px}
+.body p{margin:0 0 14px}
+.vid{display:grid;gap:4px;background:var(--soft);border-radius:10px;padding:12px 14px}.vid span{color:var(--mut);font-size:14px}
+.stage{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.stage span{border:2px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;background:var(--bg)}
+.stage span.on{border-color:var(--acc);background:var(--accsoft)}
+.stage i{font-style:normal;color:var(--mut)}
+.stage i.on{color:var(--acc2);font-weight:700}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.tl div{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.tl b{color:var(--acc2)}
+.tl b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:22px}
+@media(max-width:600px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.io{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:6px 8px;align-items:stretch}
+.ioh{font-size:13px;font-weight:700;color:var(--mut)}
+.ior{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;gap:8px;align-items:center;min-height:44px}
+.ior b{font-size:12px;white-space:nowrap}
+.sync{grid-column:2;background:var(--accsoft);border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative}
+.sync::after{content:"→";position:absolute;font-size:22px;color:var(--acc2);top:6px}
+.sync span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:700;color:var(--acc2)}
+.none{font-size:12px;color:var(--mut)}
+.word{display:flex;gap:12px;background:var(--soft);border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:15.5px}
+.word em{font-style:normal;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:20px;padding:1px 9px;height:fit-content;white-space:nowrap;background:var(--bg)}
+.fig{background:var(--soft);border-radius:16px;padding:16px;margin:18px 0 22px}
+.fig h3{font-size:22px;margin-bottom:8px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.ctl label{font-size:14px;color:var(--mut)}
+.seg button{border-width:2px;padding:8px 12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.status{font-size:15px;min-height:1.6em;margin:8px 0 0;border-left:4px solid var(--acc);padding-left:10px}
+.goal{display:inline-block;background:var(--ink);color:var(--bg);border-radius:20px;font-size:12px;font-weight:700;padding:2px 10px;margin-right:8px}
+.check{background:var(--ink);color:var(--bg);border-radius:16px;padding:18px 20px;margin:24px 0 10px}
+.check .k{font-size:13px;opacity:.75;font-weight:600}
+.check h3{font-size:24px;margin:4px 0 12px}
+.check .opt{display:flex;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid transparent;margin:0 0 8px;font-weight:500}
+.check .opt b{min-width:1.2em}
+.check .opt.right{border-color:var(--ok);background:var(--oksoft)}
+.check .opt.wrong{opacity:.55;text-decoration:line-through}
+.check .fb{margin:8px 0 0;font-size:15.5px}
+footer.nav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;margin-top:20px;z-index:5}
+footer.nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+footer.nav span{font-size:14px;color:var(--mut);text-align:right;flex:1}
+.src{font-size:13px;color:var(--mut);padding:18px 0 30px}
+/* gpu boxes */
+.gpus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gbox{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px;min-height:74px}
+.gbox b{display:block;font-size:13px;margin-bottom:6px}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{font-size:13px;font-weight:700;color:#fff;border-radius:6px;padding:3px 7px;line-height:1.3}
+.cell.dim{opacity:.28}
+.cell.s{background:var(--acc)}
+.rowlab{font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 6px}
+.use{margin-top:12px;font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px}
+/* matrices */
+.mx{display:inline-table;border-collapse:collapse;font-size:13px;margin:4px 6px;vertical-align:middle}
+.mx td{border:1px solid var(--line);padding:2px 7px;text-align:center;background:var(--bg)}
+.mx td.h{background:var(--accsoft)}
+.mxrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}
+.mxlab{font-size:12px;color:var(--mut);display:block;text-align:center}
+/* bars */
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,90px);gap:10px;align-items:center;font-size:14px}
+.bar .t{height:22px;background:var(--bg);border-radius:5px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--mut);border-radius:5px}
+.bar.win .t i{background:var(--acc)}
+.bar.win{font-weight:700}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--bg);margin:8px 0}
+.split i{display:block;height:100%}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.kv div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kv small{display:block;color:var(--mut);font-size:13px}
+.kv strong{font-family:"Sofia Sans Condensed",sans-serif;font-size:26px}
+.sl{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) minmax(0,90px);gap:10px;align-items:center;font-size:14px}
+.goals{list-style:none;padding:0;margin:10px 0 0;font-size:15px}
+.goals li{padding:4px 0}
+.goals li::before{content:"○ ";color:var(--mut)}
+.goals li.done::before{content:"✓ ";color:var(--ok);font-weight:700}
+.pred{display:flex;gap:12px;flex-wrap:wrap;align-items:end;background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0}
+.pred label{display:grid;font-size:14px;gap:4px}
+.pred input{width:110px}
+svg text{font-family:"Instrument Sans",sans-serif}
+.end h2{font-size:30px;margin:26px 0 10px}
+.end textarea{width:100%;min-height:110px}
+.end ol li{margin-bottom:8px}
+@media(max-width:600px){.gpus{grid-template-columns:repeat(2,minmax(0,1fr))}.bar,.sl{grid-template-columns:minmax(0,1fr) minmax(0,80px)}.bar .t,.sl input{grid-column:1/-1;grid-row:2}.stephead .n{font-size:56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><h1 style="margin-top:40px">Collectives</h1><p>This book runs in your browser and needs JavaScript switched on.</p></div></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const GC = ['var(--g0)','var(--g1)','var(--g2)','var(--g3)','var(--g4)','var(--g5)'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT = s => s < 1e-3 ? (s*1e6).toPrecision(3) + ' µs' : s < 1 ? (s*1e3).toPrecision(3) + ' ms' : s.toPrecision(3) + ' s';
+const fmtB = b => b < 1024 ? Math.round(b) + ' B' : b < 1048576 ? +(b/1024).toPrecision(3) + ' KB' : b < 1073741824 ? +(b/1048576).toPrecision(3) + ' MB' : +(b/1073741824).toPrecision(3) + ' GB';
+const lg = x => Math.log2(x);
+
+/* ---------- state ---------- */
+const MODE = location.hash === '#class' ? 'class' : 'home';
+addEventListener('hashchange', () => location.reload());
+const KEY = 'collectives-prep-v2-' + MODE;
+let st = {s:-1, read:{}, ok:{}, v:{}, mode:MODE};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
+const load = d => { if (d && typeof d.s === 'number' && (d.mode || 'home') === MODE) st = Object.assign({s:-1, read:{}, ok:{}, v:{}, mode:MODE}, d); };
+try { load(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch(e){}
+/* inputs with data-k keep their value */
+function keep(root){
+  root.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (k in st.v) el.value = st.v[k];
+    el.addEventListener('input', () => { st.v[k] = el.value; save(); });
+  });
+}
+
+/* ---------- shared bits ---------- */
+const cell = c => `<span class="cell${c.s?' s':''}${c.dim?' dim':''}" style="${c.s?'':'background:'+GC[c.c]}">${c.t}</span>`;
+const gpuRow = (arr, lab) => `<div class="rowlab">${lab}</div><div class="gpus">${arr.map((cs,i) => `<div class="gbox"><b>GPU ${i}</b><div class="cells">${cs.map(cell).join('')||'<span style="color:var(--mut);font-size:13px">empty</span>'}</div></div>`).join('')}</div>`;
+const R4 = [0,1,2,3];
+const NX = [3,1,4,2], NV = [[3,1,4,1],[9,2,6,5],[5,8,9,7],[3,2,3,8]], NS = [20,13,22,21], NM = [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]];
+const L4 = ['a','b','c','d'];
+/* one cell: n = numbers mode */
+const cx = (i,n,dim) => ({t: n ? NX[i] : `x<sub>${i}</sub>`, c:i, dim});
+const cv = (i,j,n,dim) => ({t: n ? NV[i][j] : `${L4[j]}<sub>${i}</sub>`, c:i, dim});
+const cs = (j,n) => ({t: n ? NS[j] : `Σ${L4[j]}<sub>i</sub>`, s:1});
+const vec = (i,n,dim) => R4.map(j=>cv(i,j,n,dim));
+const COLL = [
+ {n:'Broadcast', w:'One GPU (the root, here GPU 0) sends the same data to every GPU.', u:'Send the initial weights, or a random seed, from one GPU to all.',
+  i:n=>R4.map(i=> i===0?[cx(0,n)]:[]), o:n=>R4.map(()=>[cx(0,n)])},
+ {n:'Reduce', w:'Every GPU contributes its vector; the root ends up with the element-wise sum. The others only contribute.', u:'Collect the loss or a metric from every GPU on one GPU for logging.',
+  i:n=>R4.map(i=>vec(i,n)), o:n=>R4.map(i=> i===0?R4.map(j=>cs(j,n)):vec(i,n,1))},
+ {n:'All-Reduce', w:'Every GPU contributes its vector, and every GPU ends up with the same element-wise sum.', u:'Data parallelism: after backward, every GPU must hold the same summed gradient before the update.',
+  i:n=>R4.map(i=>vec(i,n)), o:n=>R4.map(()=>R4.map(j=>cs(j,n)))},
+ {n:'Reduce-Scatter', w:'Like all-reduce, the vectors are summed, but each GPU keeps only its own slice of the result.', u:'FSDP / ZeRO: each GPU keeps the summed gradient for its own shard. It is also the first half of the ring all-reduce (step 8).',
+  i:n=>R4.map(i=>vec(i,n)), o:n=>R4.map(i=>[cs(i,n)])},
+ {n:'Gather', w:'Every GPU sends its piece to the root, which ends up with all of them side by side. Nothing is added.', u:'Collect outputs or results on one GPU. Rare inside the training step.',
+  i:n=>R4.map(i=>[cx(i,n)]), o:n=>R4.map(i=> i===0?R4.map(j=>cx(j,n)):[cx(i,n,1)])},
+ {n:'All-Gather', w:'Every GPU sends its piece to every GPU, so all end up with all the pieces side by side.', u:'FSDP / ZeRO rebuild a layer\'s full weights from shards just before using it; tensor parallelism rebuilds full activations.',
+  i:n=>R4.map(i=>[cx(i,n)]), o:n=>R4.map(()=>R4.map(j=>cx(j,n)))},
+ {n:'Scatter', w:'The root holds one piece for each GPU and hands each GPU its own piece.', u:'Rare in training: data loaders usually read their own shard of the data directly.',
+  i:n=>R4.map(i=> i===0?R4.map(j=>cx(j,n)):[]), o:n=>R4.map(i=>[cx(i,n)])},
+ {n:'All-to-All', w:'Every GPU holds a different piece for every GPU, and sends each piece to its owner: a transpose of the data.', u:'Mixture of experts: each token travels to the GPU that holds its expert, and back.',
+  i:n=>R4.map(i=>R4.map(j=>({t: n ? NM[i][j] : `${i}→${j}`, c:i}))), o:n=>R4.map(j=>R4.map(i=>({t: n ? NM[i][j] : `${i}→${j}`, c:i})))}
+];
+
+/* ---------- figures ---------- */
+function figGallery(el){
+  let k = st.v.gal2 ?? 2, n = st.v.galn ?? 0;
+  const cellsOf = cs => cs.map(cell).join('') || '<span class="none">nothing</span>';
+  const draw = () => {
+    const c = COLL[k], I = c.i(!!n), O = c.o(!!n);
+    el.innerHTML = `<h3>One collective at a time</h3>
+     <div class="ctl"><label for="galsel">Collective</label><select id="galsel">${COLL.map((x,j)=>`<option value="${j}" ${j==k?'selected':''}>${x.n}</option>`).join('')}</select>
+      <span class="seg" style="display:flex;gap:6px"><button data-n="0" aria-pressed="${n==0}">Symbols</button><button data-n="1" aria-pressed="${n==1}">Numbers</button></span></div>
+     <div class="use" style="margin:0 0 12px"><b>${c.n}.</b> ${c.w}</div>
+     <div class="io">
+      <div class="ioh">Input: when each GPU starts the collective</div><div></div><div class="ioh">Output: when the collective ends</div>
+      ${R4.map(i=>`<div class="ior"><b>GPU ${i}</b><div class="cells">${cellsOf(I[i])}</div></div>${i===0?`<div class="sync" style="grid-row:2 / span 4"><span>all GPUs synchronize</span></div>`:''}<div class="ior"><b>GPU ${i}</b><div class="cells">${cellsOf(O[i])}</div></div>`).join('')}
+     </div>
+     <div class="use"><b>In training:</b> ${c.u}</div>
+     <p style="font-size:13px;color:var(--mut);margin:8px 0 0">Colour shows which GPU a piece came from. Vermilion cells are sums over all four GPUs${n?'':' (Σa<sub>i</sub> = a<sub>0</sub> + a<sub>1</sub> + a<sub>2</sub> + a<sub>3</sub>)'}. Faded cells are left as they were.</p>`;
+    el.querySelector('#galsel').onchange = e => { k = +e.target.value; st.v.gal2 = k; save(); draw(); };
+    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { n = +b.dataset.n; st.v.galn = n; save(); draw(); });
+  };
+  draw();
+}
+
+const XM=[[3,5,2,4],[6,1,3,2]], WM=[[4,6,3,2],[5,1,7,4],[6,2,1,5],[3,4,2,6]];
+const mx = (m, hl, lab) => `<span><table class="mx">${m.map((r,ri)=>`<tr>${r.map((v,ci)=>`<td class="${hl&&hl(ri,ci)?'h':''}">${v}</td>`).join('')}</tr>`).join('')}</table><span class="mxlab">${lab}</span></span>`;
+const G1=[[2,-1,3,0]], G2=[[1,4,-2,5]], GS=[[3,3,1,5]];
+const SCEN = [
+ {t:'Example 1. Data parallelism, end of the backward pass', d:`Both GPUs hold the whole model. Each ran the forward and backward pass on its own half of the batch, so each has its own gradient g<sub>i</sub>.<div class="mxrow">${mx(G1,null,'GPU 1 has g<sub>1</sub>')} ${mx(G2,null,'GPU 2 has g<sub>2</sub>')}</div>Before the optimizer step, both GPUs must update the weights with the same gradient, the sum Σg<sub>i</sub>.`, r:'All-Reduce', fb:`The gradients must be <b>added</b>, and <b>every</b> GPU needs the sum: all-reduce.<div class="mxrow">${mx(GS,null,'both GPUs end with Σg<sub>i</sub>')}</div>This is the collective that runs after every training step.`},
+ {t:'Example 2. Tensor parallelism, W split by columns', d:`The layer's weights are too big for one GPU, so W is cut in two. Both GPUs hold all of X. GPU 1 holds the first two columns of W (shaded), GPU 2 the last two. Each GPU computes the matching columns of Y.<div class="mxrow">${mx(XM,null,'X (on both)')} × ${mx(WM,(r,c)=>c<2,'W, shaded part on GPU 1')} → ${mx([[61,43],[53,51]],null,'GPU 1 has')} ${mx([[54,60],[32,43]],null,'GPU 2 has')}</div>The next layer needs the whole Y on both GPUs.`, r:'All-Gather', fb:`Each GPU holds a different, <b>complete</b> piece of Y. Nothing needs adding, only <b>sharing</b>: all-gather.<div class="mxrow">${mx([[61,43,54,60],[53,51,32,43]],null,'both GPUs end with Y')}</div>`}
+];
+function figPuzzle(el){
+  let k = Math.min(st.v.pz2 ?? 0, SCEN.length-1); const done = new Set(st.v.pzs2 || []);
+  const draw = (msg='') => {
+    const s = SCEN[k], shown = done.has(k);
+    el.innerHTML = `<h3>${s.t}</h3>
+     <div class="use" style="margin:0 0 10px">${s.d}</div>
+     <p style="margin:0 0 6px;font-size:14px"><b>Predict:</b> which collective does this need?</p>
+     <div class="ctl seg">${COLL.map(x=>`<button data-n="${x.n}">${x.n}</button>`).join('')}</div>
+     <p class="status" id="pzm">${msg}</p>
+     ${shown?`<div class="use" style="margin:6px 0 10px"><b>Answer: ${s.r}.</b> ${s.fb}</div>`:`<div class="ctl"><button id="pzr">Show the answer</button></div>`}
+     <div class="ctl"><button id="pzp" ${k?'':'disabled'}>Example 1</button><button id="pzn" class="pri" ${k<SCEN.length-1?'':'disabled'}>Example 2</button></div>`;
+    const reveal = m => { done.add(k); st.v.pzs2 = [...done]; save(); draw(m); };
+    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+      const n = b.dataset.n;
+      reveal(n === s.r ? '✓ Your prediction was right.' : '✗ You picked ' + n + '. Ask yourself: does anything need adding up, and who needs the result?');
+    });
+    const r = el.querySelector('#pzr'); if (r) r.onclick = () => reveal();
+    el.querySelector('#pzp').onclick = () => { k=0; st.v.pz2=k; save(); draw(); };
+    el.querySelector('#pzn').onclick = () => { k=1; st.v.pz2=k; save(); draw(); };
+  };
+  draw();
+}
+
+function figAlphaBeta(el){
+  el.innerHTML = `<h3>One message: α + nβ</h3>
+   <div class="sl"><span>Message size n</span><input type="range" min="6" max="30" step="1" data-k="ab_n" value="10"><b id="abn"></b></div>
+   <div class="sl"><span>Latency α</span><input type="range" min="0.5" max="20" step="0.5" data-k="ab_a" value="5"><b id="aba"></b></div>
+   <div class="sl"><span>Link speed</span><input type="range" min="25" max="800" step="25" data-k="ab_w" value="400"><b id="abw"></b></div>
+   <div class="split"><i id="sa" style="background:var(--ink)"></i><i id="sb" style="background:var(--acc)"></i></div>
+   <div class="kv"><div><small>α (startup)</small><strong id="ka"></strong></div><div><small>nβ (transfer)</small><strong id="kb"></strong></div><div><small>Total</small><strong id="kt"></strong></div></div>
+   <p class="status" id="abs"></p>`;
+  keep(el);
+  const upd = () => {
+    const n = 2 ** +el.querySelector('[data-k=ab_n]').value, a = +el.querySelector('[data-k=ab_a]').value*1e-6, w = +el.querySelector('[data-k=ab_w]').value;
+    const nb = n*8/(w*1e9), t = a + nb;
+    $('#abn').textContent = fmtB(n); $('#aba').textContent = (a*1e6) + ' µs'; $('#abw').textContent = w + ' Gb/s';
+    $('#sa').style.width = (a/t*100)+'%'; $('#sb').style.width = (nb/t*100)+'%';
+    $('#ka').textContent = fmtT(a); $('#kb').textContent = fmtT(nb); $('#kt').textContent = fmtT(t);
+    const nstar = a*w*1e9/8;
+    $('#abs').textContent = (a > nb ? 'Latency dominates: making the link faster barely helps. ' : 'Bandwidth dominates: the size of the message is what costs. ') + 'At these settings the two terms are equal at n ≈ ' + fmtB(nstar) + '.';
+  };
+  el.querySelectorAll('input').forEach(i => i.addEventListener('input', upd)); upd();
+}
+
+function ftSVG(){
+  const W=640,H=338, hx=(p,j)=>100+p*135+j*30, hy=275, ey=205, ay=135, cy=55;
+  const ex=(p,r)=>(hx(p,2*r)+hx(p,2*r+1))/2, ax=(p,a)=>100+p*135+15+a*60, cx=c=>200+c*100;
+  const pick = {0:0, 6:1, 9:2, 15:3}, SRV = 12;
+  const path = [[0,0],[1,2]]; // GPU 0 (pod 0) to GPU 1 (pod 1), through the core
+  let L='', N='';
+  const ln=(x1,y1,x2,y2,hot)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hot?'var(--acc)':'var(--line)'}" stroke-width="${hot?3:1.2}"/>`;
+  // GPU 0: pod 0 host 0, edge (0,0), agg (0,0), core 0, agg (1,0), edge (1,1), host 6 = pod 1 host 2
+  const hot = new Set(['h0-e00','e00-a00','a00-c0','c0-a30','a30-e30','e30-h12']);
+  for (let p=0;p<4;p++){
+    for (let j=0;j<4;j++){ const h=4*p+j, r=j>>1; L+=ln(hx(p,j),hy-12,ex(p,r),ey+10,hot.has(`h${h}-e${p}${r}`)||hot.has(`e${p}${r}-h${h}`)); }
+    for (let r=0;r<2;r++) for (let a=0;a<2;a++) L+=ln(ex(p,r),ey-10,ax(p,a),ay+10,hot.has(`e${p}${r}-a${p}${a}`)||hot.has(`a${p}${a}-e${p}${r}`));
+    for (let a=0;a<2;a++) for (let c=2*a;c<2*a+2;c++) L+=ln(ax(p,a),ay-10,cx(c),cy+10,hot.has(`a${p}${a}-c${c}`)||hot.has(`c${c}-a${p}${a}`));
+  }
+  const sw=(x,y,t)=>`<rect x="${x-20}" y="${y-10}" width="40" height="20" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" fill="var(--ink)">${t}</text>`;
+  for (let c=0;c<4;c++) N+=sw(cx(c),cy,'core');
+  for (let p=0;p<4;p++){
+    for (let a=0;a<2;a++) N+=sw(ax(p,a),ay,'agg');
+    for (let r=0;r<2;r++) N+=sw(ex(p,r),ey,'ToR');
+    for (let j=0;j<4;j++){ const h=4*p+j, g=pick[h], on=g!==undefined;
+      if (h===SRV){ N+=`<rect x="${hx(p,j)-12}" y="${hy-12}" width="24" height="24" rx="4" fill="var(--ink)"/><text x="${hx(p,j)}" y="${hy+30}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">server</text>`; continue; }
+      N+=`<rect x="${hx(p,j)-12}" y="${hy-12}" width="24" height="24" rx="4" fill="${on?'var(--acc)':'var(--soft)'}" stroke="${on?'var(--acc)':'var(--line)'}"/>`;
+      if (on) N+=`<text x="${hx(p,j)}" y="${hy+30}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--acc2)">GPU ${g}</text>`; }
+    N+=`<text x="${(hx(p,0)+hx(p,3))/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">pod ${p+1}</text>`;
+  }
+  N+=`<text x="8" y="${cy+4}" font-size="11" fill="var(--mut)">core</text><text x="8" y="${ay+4}" font-size="11" fill="var(--mut)">aggregation</text><text x="8" y="${ey+4}" font-size="11" fill="var(--mut)">racks (ToR)</text>`;
+  return `<div class="fig"><h3>Where the four GPUs really are</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="A three-layer fat tree with 16 hosts in 8 racks. Four GPUs in different racks and pods are highlighted, and one host is marked as the parameter server.">${L}${N}</svg><p class="status">A small three-layer fat tree: 16 hosts in 8 racks and 4 pods. The four highlighted GPUs train the same model, and they sit in different racks. The dark host is the parameter server from step 6. The highlighted path shows how far one message from GPU 0 to the server travels: up through the rack, aggregation and core switches, and down again.</p></div>`;
+}
+
+function figTopo(el){
+  let k = st.v.tp_k ?? 0, ph = st.v.tp_ph ?? 0;
+  const sub = '₀₁₂₃';
+  const draw = () => {
+    const W=520,H=300;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${k?'Everyone to everyone':'Parameter server'}, phase ${ph}"><defs><marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--acc)"/></marker></defs>`;
+    const box = (x,y,t1,t2,hot) => `<rect x="${x-56}" y="${y-26}" width="112" height="52" rx="10" fill="${hot?'var(--accsoft)':'var(--bg)'}" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y-5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${t1}</text><text x="${x}" y="${y+15}" text-anchor="middle" font-size="13" fill="var(--ink)">${t2}</text>`;
+    const arrow = (x1,y1,x2,y2,lab,on) => { const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L, sx=x1+ux*36, sy=y1+uy*36, ex=x2-ux*36, ey=y2-uy*36;
+      return `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${on?'var(--acc)':'var(--line)'}" stroke-width="${on?2.5:1.5}" ${on?'marker-end="url(#ta)"':''}/>` + (on&&lab?`<text x="${(sx+ex)/2-uy*14}" y="${(sy+ey)/2+ux*14+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--acc2)">${lab}</text>`:''); };
+    let msg;
+    if (!k){
+      const S=[260,48], G=[[70,245],[197,245],[323,245],[450,245]];
+      G.forEach((g,i)=>{ svg += ph===1 ? arrow(g[0],g[1],S[0],S[1],'g'+sub[i],true) : ph===2 ? arrow(S[0],S[1],g[0],g[1],'Σg',true) : arrow(g[0],g[1],S[0],S[1],'',false); });
+      svg += box(S[0],S[1],'Server', ph===0?'waiting':'adds: Σg', ph>0);
+      G.forEach((g,i)=>{ svg += box(g[0],g[1],'GPU '+i, ph===2?'Σg':'g'+sub[i], ph===2); });
+      msg = ph===0 ? 'Four GPUs, each with its own gradient (n bytes), and one server with a direct link to each GPU. Press Phase 1.'
+          : ph===1 ? 'Phase 1: all four GPUs send their gradients to the server at the same moment, each over its own link. In the ideal network all links work in parallel, so this round costs one message time, α + nβ.'
+          : 'Phase 2: the server sends the sum back over the same four links, again α + nβ. In total: 2 rounds, 2(α + nβ), and 8n bytes on the network. With p GPUs: 2p·n bytes.';
+    } else {
+      const G=[[110,62],[410,62],[410,238],[110,238]];
+      for (let i=0;i<4;i++) for (let j=i+1;j<4;j++){ const [a,b]=[G[i],G[j]];
+        svg += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${ph===1?'var(--acc)':'var(--line)'}" stroke-width="${ph===1?2.5:1.5}"/>`; }
+      if (ph===1) svg += `<rect x="190" y="139" width="140" height="22" rx="6" fill="var(--bg)"/><text x="260" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="var(--acc2)">each line: n each way</text>`;
+      G.forEach((g,i)=>{ svg += box(g[0],g[1],'GPU '+i, ph===2?'adds: Σg':ph===1?'g'+sub[i]+' to all 3':'g'+sub[i], ph===2); });
+      msg = ph===0 ? 'Four GPUs, a direct link between every pair, no server. Press Phase 1.'
+          : ph===1 ? 'Phase 1: every GPU sends its whole gradient to each of the other three, each copy over its own link, all at once. One round, one message time: α + nβ. But 12 copies cross the network: each gradient is sent three times.'
+          : 'Phase 2: each GPU adds the four gradients it now holds, so all four compute the same sum. One round, but the data and the work are duplicated. With p GPUs: α + nβ, and p(p−1)·n bytes in total.';
+    }
+    svg += '</svg>';
+    el.innerHTML = `<h3>Two obvious ways to all-reduce</h3>
+     <div class="ctl seg"><button data-t="0" aria-pressed="${!k}">Parameter server</button><button data-t="1" aria-pressed="${!!k}">Everyone to everyone</button></div>
+     <div class="ctl"><button data-p="1" ${ph===1?'class="pri"':''}>Phase 1: send</button><button data-p="2" ${ph===2?'class="pri"':''}>${k?'Phase 2: add':'Phase 2: send back'}</button><button data-p="0">Restart</button></div>
+     ${svg}<p class="status">${msg}</p><p style="font-size:13px;color:var(--mut);margin:6px 0 0">Lines are direct links. In this ideal network every pair of machines that talks has its own link, and all links work at the same time.</p>`;
+    el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { k=+b.dataset.t; ph=0; st.v.tp_k=k; st.v.tp_ph=ph; save(); draw(); });
+    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { ph=+b.dataset.p; st.v.tp_ph=ph; save(); draw(); });
+  };
+  draw();
+}
+
+const algos = p => [
+  {n:'Parameter server', r:2, t:2*p, tot:2*p},
+  {n:'Everyone to everyone', r:1, t:p-1, tot:p*(p-1)},
+  {n:'Ring', r:2*(p-1), t:2*(p-1)/p, tot:2*(p-1)}];
+const bars = (rows, key, win, unit) => { const m = Math.max(...rows.map(r=>r[key])); return rows.map((r,i)=>`<div class="bar ${i===win?'win':''}"><span>${r.n}</span><span class="t"><i style="width:${Math.max(2,r[key]/m*100)}%"></i></span><span class="v">${(+r[key].toFixed(2))} × ${unit || (key==='t'?'nβ':'n')}</span></div>`).join(''); };
+function figIdeal(el){
+  el.innerHTML = `<h3>Rounds versus total data, in the ideal network</h3>
+   <div class="sl"><span>Number of GPUs p</span><input type="range" min="2" max="64" step="1" data-k="id_p" value="8"><b id="idp"></b></div>
+   <div id="idb"></div><p class="status" id="ids"></p>`;
+  keep(el);
+  const upd = () => {
+    const p = +el.querySelector('[data-k=id_p]').value, A = [{n:'Parameter server', r:2, tot:2*p}, {n:'Everyone to everyone', r:1, tot:p*(p-1)}];
+    $('#idp').textContent = p;
+    $('#idb').innerHTML = `<p style="margin:8px 0 2px;font-weight:700">Time: rounds of α + nβ</p><div class="bars">${bars(A,'r',-1,'(α + nβ)')}</div><p style="margin:12px 0 2px;font-weight:700">Total data put on the network</p><div class="bars">${bars(A,'tot',-1)}</div>`;
+    $('#ids').textContent = p===2 ? 'With 2 GPUs both send 4n bytes in total, so everyone to everyone simply saves a round.' : `With ${p} GPUs, everyone to everyone saves one round but sends ${(p*(p-1)/(2*p)).toFixed(1)}× more data: p(p−1)·n against 2p·n.`;
+  };
+  el.querySelector('input').addEventListener('input', upd); upd();
+}
+const cmp = (rows, win) => `<p style="margin:8px 0 2px;font-weight:700">Time: bytes through the busiest NIC, summed over the rounds (the nβ term)</p><div class="bars">${bars(rows,'t',win)}</div>
+  <p style="margin:12px 0 2px;font-weight:700">Total data put on the network</p><div class="bars">${bars(rows,'tot',win)}</div>
+  <p style="font-size:13px;color:var(--mut);margin:6px 0 0">Rounds: ${rows.map(r=>r.n+' '+r.r).join(', ')}. Each round also costs α, which we leave out here.</p>`;
+function figNaive(el){
+  el.innerHTML = `<h3>Time versus total data</h3>
+   <div class="sl"><span>Number of GPUs p</span><input type="range" min="2" max="64" step="1" data-k="nv_p" value="8"><b id="nvp"></b></div>
+   <div id="nvb"></div>
+   <p class="status" id="nvs"></p>
+   <div class="use" style="margin-top:12px"><b>An open question, answered in step 8:</b> the parameter server sends little data but queues it all at one link; everyone to everyone finishes in one round but floods the network with copies. Can we keep every link lightly loaded <i>and</i> send little in total?</div>`;
+  keep(el);
+  const upd = () => {
+    const p = +el.querySelector('[data-k=nv_p]').value, A = algos(p).slice(0,2);
+    $('#nvp').textContent = p;
+    $('#nvb').innerHTML = cmp(A, -1);
+    $('#nvs').innerHTML = `With ${p} GPUs, everyone to everyone finishes about ${(A[0].t/A[1].t).toFixed(1)}× sooner, but it puts ${(A[1].tot/A[0].tot).toFixed(1)}× more bytes on the network. A round is not a unit of time: its length depends on how much data must cross the busiest link.`;
+  };
+  el.querySelector('input').addEventListener('input', upd); upd();
+}
+
+const VAL = [[3,1,4,1,5],[9,2,6,5,3],[5,8,9,7,9],[3,2,3,8,4],[6,2,6,4,3]];
+function figRing(el){
+  let p = +(st.v.rg_p || 4), t, data, sent, timer = null, last = [], hist = [], trans = [];
+  const clone = d => d.map(r=>r.map(x=>({...x})));
+  const reset = () => { t = 0; sent = 0; last = []; data = Array.from({length:p},(_,i)=>Array.from({length:p},(_,c)=>({v:VAL[i][c], n:1}))); hist = [clone(data)]; trans = [[]]; stop(); };
+  const goTo = k => { t = k; sent = k; data = clone(hist[k]); last = trans[k]; draw(); };
+  const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+  const T = () => 2*(p-1);
+  const step = () => {
+    if (t >= T()) return;
+    if (hist[t+1]) { goTo(t+1); if (t >= T()) stop(); return; }
+    const old = clone(data); last = [];
+    for (let i=0;i<p;i++){
+      const j = (i+1)%p;
+      if (t < p-1){ const c = ((i-t)%p+p)%p; data[j][c] = {v: old[j][c].v + old[i][c].v, n: old[j][c].n + old[i][c].n}; last.push([i,c,old[i][c].v,j,old[j][c].v,data[j][c].v,1]); }
+      else { const s = t-(p-1), c = ((i+1-s)%p+p)%p; data[j][c] = {...old[i][c]}; last.push([i,c,old[i][c].v,j,old[j][c].v,data[j][c].v,0]); }
+    }
+    t++; sent++; hist[t] = clone(data); trans[t] = last; draw();
+    if (t >= T()) stop();
+  };
+  const L = 'ABCDE';
+  const draw = () => {
+    const W=640,H=430,cx=320,cy=215,rx=205,ry=140,bw=150,bh=74;
+    const pos = Array.from({length:p},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/p;return [cx+rx*Math.cos(a), cy+ry*Math.sin(a)];});
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ring of ${p} GPUs at step ${t} of ${T()}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--acc)"/></marker></defs>`;
+    let labs = '';
+    for (let i=0;i<p;i++){ const [x1,y1]=pos[i],[x2,y2]=pos[(i+1)%p]; const mx_=(x1+x2)/2+(cy-(y1+y2)/2)*0.18, my=(y1+y2)/2-(cx-(x1+x2)/2)*0.18;
+      const act = last.find(l=>l[0]===i);
+      svg += `<path d="M${x1},${y1} Q${mx_},${my} ${x2},${y2}" fill="none" stroke="${act?'var(--acc)':'var(--line)'}" stroke-width="${act?3:2}" ${act?'marker-end="url(#ah)"':''}/>`;
+      if (act) { const lx=(x1+x2)/4+mx_/2, ly=(y1+y2)/4+my/2; labs += `<rect x="${lx-26}" y="${ly-11}" width="52" height="22" rx="6" fill="var(--bg)" stroke="var(--acc)"/><text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--acc2)" dy="5">${L[act[1]]} = ${act[2]}</text>`; } }
+    for (let i=0;i<p;i++){ const [x,y]=pos[i]; const cw=(bw-12)/p;
+      svg += `<rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="10" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${x-bw/2+8}" y="${y-bh/2+18}" font-size="13" font-weight="700" fill="var(--ink)">GPU ${i}</text>`;
+      for (let c=0;c<p;c++){ const d=data[i][c], full=d.n===p, cx0=x-bw/2+6+c*cw, got=last.some(l=>l[3]===i&&l[1]===c);
+        if (got) svg += `<rect x="${cx0-1}" y="${y-8}" width="${cw+2}" height="40" rx="6" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"/>`;
+        svg += `<rect x="${cx0+1}" y="${y-6}" width="${cw-2}" height="36" rx="5" fill="${full?'var(--acc)':'var(--soft)'}" stroke="${d.n>1&&!full?'var(--acc)':'var(--line)'}" stroke-width="${d.n>1&&!full?2:1}"/>
+         <text x="${cx0+cw/2}" y="${y+10}" text-anchor="middle" font-size="14" font-weight="700" fill="${full?'#fff':'var(--ink)'}">${d.v}</text>
+         <text x="${cx0+cw/2}" y="${y+25}" text-anchor="middle" font-size="10" fill="${full?'#fff':'var(--mut)'}">${L[c]} ${d.n}/${p}</text>`; } }
+    svg += labs;
+    svg += `<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Step ${t} of ${T()}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="13" fill="var(--mut)">${t===0?'not started':t<=p-1?'reduce-scatter':'all-gather'}</text></svg>`;
+    const done = t >= T();
+    let msg;
+    if (t===0) msg = 'Each GPU holds its own gradient, cut into ' + p + ' chunks (A, B, C…). Press Forward.';
+    else if (t < p-1) msg = 'Reduce-scatter: each GPU passes one chunk to its right neighbour, which adds it to its own copy. Outlined cells hold partial sums.';
+    else if (t === p-1) msg = 'End of reduce-scatter: every GPU owns one complete sum (vermilion). Now all-gather passes the finished chunks around.';
+    else if (!done) msg = 'All-gather: finished chunks are copied around the ring. No more adding.';
+    else msg = 'Done. Every GPU has every summed chunk. Each GPU sent ' + sent + ' chunks of size n/' + p + ', that is ' + (2*(p-1)/p).toFixed(2) + ' × n, and the whole ring sent ' + (2*(p-1)) + 'n in total. It took ' + sent + ' rounds.';
+    const ops = last.length ? `<ul class="ops" style="margin:6px 0 0;padding-left:18px;font-size:14px">${last.map(l=>`<li>GPU ${l[0]} → GPU ${l[3]}: chunk ${L[l[1]]} = ${l[2]}. ${l[6] ? `GPU ${l[3]} adds: ${l[4]} + ${l[2]} = <b>${l[5]}</b>` : `GPU ${l[3]} copies it: ${l[4]} → <b>${l[5]}</b>`}</li>`).join('')}</ul>` : '';
+    let predMsg = '';
+    if (done){ const ps = +(st.v.rg_s||NaN), pc = +(st.v.rg_c||NaN);
+      predMsg = `<p class="status">Your prediction: ${isNaN(ps)?'none':ps} steps and ${isNaN(pc)?'none':pc} chunks. Answer: ${T()} steps and ${T()} chunks per GPU, that is 2(p−1)/p × n bytes, which stays under 2n for any p.</p><p style="margin:12px 0 0;font-weight:700">Back to step 7, now with the ring, for ${p} GPUs</p>${cmp(algos(p),2)}<p class="status">The ring is as light on every link as you can get, and its total is about as small as the parameter server's. The price is rounds: 2(p−1) of them, each costing α.</p>`; }
+    el.innerHTML = `<h3>Ring all-reduce, one step at a time</h3>
+     <div class="pred"><label>Predict first: steps until done<input type="number" min="0" data-k="rg_s"></label><label>Chunks each GPU sends in total<input type="number" min="0" data-k="rg_c"></label></div>
+     <div class="ctl"><label for="rgp">GPUs</label><select id="rgp">${[3,4,5].map(x=>`<option ${x==p?'selected':''}>${x}</option>`).join('')}</select>
+     <button id="rgb" ${t?'':'disabled'}>Back</button><button id="rgs" class="pri" ${done?'disabled':''}>Forward</button><button id="rgr">${timer?'Pause':'Play'}</button><button id="rgx">Restart</button></div>
+     ${svg}<p class="status">${msg}</p>${t?`<p style="margin:8px 0 0;font-weight:700;font-size:14px">What was sent in step ${t}:</p>`:''}${ops}${predMsg}`;
+    keep(el);
+    el.querySelector('#rgs').onclick = () => { stop(); step(); };
+    el.querySelector('#rgb').onclick = () => { stop(); if (t > 0) goTo(t-1); };
+    el.querySelector('#rgr').onclick = () => { if (timer) { stop(); draw(); } else { if (t>=T()) reset(); timer = setInterval(step, 900); draw(); } };
+    el.querySelector('#rgx').onclick = () => { reset(); draw(); };
+    el.querySelector('#rgp').onchange = e => { p = +e.target.value; st.v.rg_p = p; save(); reset(); draw(); };
+  };
+  reset(); draw();
+  return stop;
+}
+
+function figRace(el){
+  el.innerHTML = `<h3>Your turn: race the algorithms</h3>
+   <p style="margin:0 0 8px"><span class="goal">GOAL</span>Find out when each algorithm wins.</p>
+   <div class="sl"><span>GPUs p</span><input type="range" min="1" max="12" step="1" data-k="rc_p" value="6"><b id="rcp"></b></div>
+   <div class="sl"><span>Message size n</span><input type="range" min="3" max="32" step="1" data-k="rc_n" value="24"><b id="rcn"></b></div>
+   <div class="sl"><span>Latency α</span><input type="range" min="0.5" max="20" step="0.5" data-k="rc_a" value="5"><b id="rca"></b></div>
+   <div class="sl"><span>Link speed</span><input type="range" min="50" max="800" step="50" data-k="rc_w" value="400"><b id="rcw"></b></div>
+   <div class="bars" id="rcb"></div>
+   <p class="status" id="rcs"></p>
+   <ul class="goals" id="rcg"></ul>
+   <p style="font-size:13px;color:var(--mut);margin:10px 0 0">Times use the α + nβ model with formulas from Thakur et al. (2005). They ignore the cost of the additions (γ), contention between messages, and pipelining. The tree is a plain binomial reduce followed by a broadcast.</p>`;
+  keep(el);
+  const got = new Set(st.v.rcg || []);
+  const G = [['p ≥ 64: find a message size where recursive doubling beats the ring',0],['p ≥ 64: find a message size where the ring beats recursive doubling',1],['Find settings where the binomial tree is the fastest of all',2]];
+  const upd = () => {
+    const p = 2 ** +el.querySelector('[data-k=rc_p]').value, n = 2 ** +el.querySelector('[data-k=rc_n]').value, a = +el.querySelector('[data-k=rc_a]').value*1e-6, w = +el.querySelector('[data-k=rc_w]').value, b = 8/(w*1e9), q = lg(p);
+    const A = [
+      ['Ring', 2*(p-1)*a + 2*(p-1)/p*n*b],
+      ['Recursive doubling', q*a + q*n*b],
+      ['Rabenseifner (halving + doubling)', 2*q*a + 2*(p-1)/p*n*b],
+      ['Binomial tree, reduce + broadcast', 2*q*(a + n*b)],
+      ['Parameter server (extra machine)', 2*a + 2*p*n*b]
+    ];
+    const mn = Math.min(...A.map(x=>x[1])), mxv = Math.max(...A.map(x=>x[1]));
+    $('#rcp').textContent = p; $('#rcn').textContent = fmtB(n); $('#rca').textContent = (a*1e6)+' µs'; $('#rcw').textContent = w+' Gb/s';
+    $('#rcb').innerHTML = A.map(x=>`<div class="bar ${x[1]===mn?'win':''}"><span>${x[0]}</span><span class="t"><i style="width:${Math.max(1.5,x[1]/mxv*100)}%"></i></span><span class="v">${fmtT(x[1])}</span></div>`).join('');
+    const den = (q - 2*(p-1)/p)*b, nx = (2*(p-1) - q)*a/den;
+    $('#rcs').textContent = p <= 2 ? 'With 2 GPUs the ring and recursive doubling are the same algorithm.' : 'At these settings the ring beats recursive doubling for messages above about ' + fmtB(nx) + '.';
+    const ring = A[0][1], rd = A[1][1];
+    if (p>=64 && rd < ring) got.add(0);
+    if (p>=64 && ring < rd) got.add(1);
+    if (A[3][1] === mn) got.add(2);
+    st.v.rcg = [...got]; save();
+    $('#rcg').innerHTML = G.map(g=>`<li class="${got.has(g[1])?'done':''}">${g[0]}</li>`).join('');
+  };
+  el.querySelectorAll('input').forEach(i => i.addEventListener('input', upd)); upd();
+}
+
+function figNccl(el){
+  let m = st.v.nc ?? 0;
+  const R = [
+    ['Algorithm','Tree (double binary tree)','Ring'],
+    ['Protocol','LL or LL128: low latency, flag-based','Simple: full bandwidth, memory fences'],
+    ['Why','Few steps (about log p): latency matters most','Each GPU sends about 2n in total: bandwidth matters most']
+  ];
+  const draw = () => {
+    el.innerHTML = `<h3>What NCCL tends to pick</h3>
+     <div class="ctl seg"><button data-m="0" aria-pressed="${m==0}">Small message, e.g. 64 KB</button><button data-m="1" aria-pressed="${m==1}">Large message, e.g. 256 MB</button></div>
+     <div class="kv">${R.map(r=>`<div><small>${r[0]}</small><span style="font-weight:600">${r[1+m]}</span></div>`).join('')}</div>
+     <p style="font-size:13px;color:var(--mut);margin:10px 0 0">A rule of thumb from the benchmarks in the Demystifying NCCL paper. The real choice comes from NCCL's tuning model, which also looks at the topology and the GPU type. On hardware that can add inside the switch, NCCL can use CollNet or NVLS instead (step 9).</p>`;
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; st.v.nc = m; save(); draw(); });
+  };
+  draw();
+}
+
+function figBus(el){
+  const F = {'All-Reduce':n=>2*(n-1)/n,'Reduce-Scatter':n=>(n-1)/n,'All-Gather':n=>(n-1)/n,'All-to-All':n=>(n-1)/n,'Broadcast':()=>1,'Reduce':()=>1};
+  el.innerHTML = `<h3>From a measured time to algbw and busbw</h3>
+   <div class="ctl"><label>Collective <select data-k="bw_c">${Object.keys(F).map(k=>`<option>${k}</option>`).join('')}</select></label>
+   <label>Size S (MB) <input type="number" min="1" data-k="bw_s" value="1000"></label>
+   <label>Time t (ms) <input type="number" min="0.01" step="0.01" data-k="bw_t" value="12.5"></label>
+   <label>Ranks n <input type="number" min="2" data-k="bw_n" value="8"></label></div>
+   <div class="kv"><div><small>algbw = S / t</small><strong id="bwa"></strong></div><div><small>factor</small><strong id="bwf"></strong></div><div><small>busbw = algbw × factor</small><strong id="bwb"></strong></div></div>
+   <p class="status" id="bws"></p>
+   <p style="font-size:13px;color:var(--mut);margin:8px 0 0">The starting numbers are a made-up example, not a real measurement.</p>`;
+  keep(el);
+  const upd = () => {
+    const c = el.querySelector('[data-k=bw_c]').value, S = +el.querySelector('[data-k=bw_s]').value*1e6, t = +el.querySelector('[data-k=bw_t]').value/1e3, n = Math.max(2, +el.querySelector('[data-k=bw_n]').value|0);
+    if (!(S>0 && t>0)) return;
+    const alg = S/t/1e9, f = F[c](n);
+    $('#bwa').textContent = alg.toFixed(1)+' GB/s'; $('#bwf').textContent = f.toFixed(3); $('#bwb').textContent = (alg*f).toFixed(1)+' GB/s';
+    $('#bws').textContent = 'Compare busbw with the link\'s peak (for example a 400 Gb/s NIC is 50 GB/s). If busbw is close to the peak, the collective is running the link flat out; algbw alone would not tell you that.';
+  };
+  el.querySelectorAll('input,select').forEach(i => i.addEventListener('input', upd)); upd();
+}
+
+function figSharp(el){
+  let m = st.v.sh ?? 0;
+  const draw = () => {
+    const p = 2 ** +(st.v.sh_p || 3);
+    const gx = i => 60 + i*(520/3);
+    let svg = `<svg viewBox="0 0 640 250" role="img" aria-label="Four GPUs under one switch"><rect x="200" y="14" width="240" height="62" rx="12" fill="${m?'var(--acc)':'var(--bg)'}" stroke="var(--ink)" stroke-width="2"/><text x="320" y="42" text-anchor="middle" font-size="16" font-weight="700" fill="${m?'#fff':'var(--ink)'}">Switch</text><text x="320" y="62" text-anchor="middle" font-size="13" fill="${m?'#fff':'var(--mut)'}">${m?'adds the vectors: x₀+x₁+x₂+x₃':'only forwards packets'}</text>`;
+    for (let i=0;i<4;i++){ const x=gx(i);
+      svg += `<line x1="${x+40}" y1="190" x2="${320+(i-1.5)*50}" y2="76" stroke="var(--line)" stroke-width="2"/>`;
+      if (m) svg += `<text x="${(x+40+320+(i-1.5)*50)/2 - 14}" y="135" font-size="12" font-weight="700" fill="var(--acc2)">x${'₀₁₂₃'[i]} ↑  Σ ↓</text>`;
+      svg += `<rect x="${x}" y="190" width="80" height="44" rx="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${x+40}" y="217" text-anchor="middle" font-size="14" font-weight="700" fill="${GC[i]}">GPU ${i}</text>`; }
+    if (!m) svg += `<text x="320" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">ring traffic passes through the switch, hop after hop</text>`;
+    svg += '</svg>';
+    const ringB = 2*(p-1)/p, ringS = 2*(p-1);
+    el.innerHTML = `<h3>Let the switch do the adding</h3>
+     <div class="ctl seg"><button data-m="0" aria-pressed="${m==0}">Ring on GPUs</button><button data-m="1" aria-pressed="${m==1}">In-network reduction</button></div>
+     ${svg}
+     <div class="sl"><span>GPUs p</span><input type="range" min="2" max="10" step="1" data-k="sh_p" value="3"><b>${p}</b></div>
+     <div class="kv"><div><small>Each GPU sends</small><strong>${m?'1':ringB.toFixed(2)} × n</strong></div><div><small>Steps</small><strong>${m?'2 (up, down)':ringS}</strong></div><div><small>Who adds</small><strong>${m?'switch':'GPUs'}</strong></div></div>
+     <p class="status">${m?'Each GPU sends its vector once and receives the sum once. That is about half the bytes of the ring, and the number of steps no longer grows with p (with more switches it grows with the number of tree levels).':'The ring keeps every link busy, but each GPU sends almost 2n and the number of steps grows with p.'}</p>`;
+    keep(el);
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; st.v.sh = m; save(); draw(); });
+    el.querySelector('[data-k=sh_p]').addEventListener('change', draw);
+  };
+  draw();
+}
+
+function figStep(el){
+  let m = st.v.ts_m ?? 0, k = st.v.ts_k ?? 0;
+  const TR = [
+    ['Forward','The batch goes through the layers one by one. Each layer computes Y = f(X·W) and keeps its activations Y for later.','weights, activations','With tensor parallelism, GPUs exchange pieces of activations inside every layer.'],
+    ['Loss','The output is compared with the right answers. One number says how wrong the model is on this batch.','weights, activations','Nothing to exchange yet (a tiny all-reduce if you want the average loss for logging).'],
+    ['Backward','The layers are visited in reverse. Each one computes the gradient of the loss for its weights, using the stored activations, and passes a gradient to the layer before it.','weights, activations, gradients','With data parallelism, every GPU now holds a different gradient. They must be summed: all-reduce.'],
+    ['Update','The optimizer (for example Adam) moves each weight a small step against its gradient. Then the next batch starts.','weights, gradients, optimizer state','With FSDP, each GPU updates only its own shard of the weights.']];
+  const IN = [['Forward','The input (for example your prompt) goes through the layers. The output is the answer. No loss, no backward, no update.','weights, current activations only','With tensor parallelism, still an exchange inside every layer, on every request.']];
+  const draw = () => {
+    const L = m ? IN : TR; if (k >= L.length) k = 0;
+    const s = L[k], fwd = s[0]==='Forward', bwd = s[0]==='Backward';
+    const lay = ['Input','Layer 1','Layer 2','Layer 3', m ? 'Output' : 'Loss'];
+    el.innerHTML = `<h3>${m?'Inference':'One training step'}, stage by stage</h3>
+     <div class="ctl seg"><button data-m="0" aria-pressed="${m==0}">Training</button><button data-m="1" aria-pressed="${m==1}">Inference</button></div>
+     <div class="stage">${L.map((x,j)=>`<span class="${j===k?'on':''}">${j+1}. ${x[0]}</span>`).join('<i>→</i>')}</div>
+     <div class="stage" aria-label="Direction of data through the layers">${lay.map((x,j)=>`<span class="${(fwd&&j<4)||(bwd&&j>0&&j<4)||(s[0]==='Loss'&&j===4)||(s[0]==='Update'&&j>0&&j<4)?'on':''}">${x}</span>`).join(`<i class="${fwd||bwd?'on':''}">${bwd?'←':'→'}</i>`)}</div>
+     <div class="use"><b>${s[0]}.</b> ${s[1]}</div>
+     <div class="kv"><div><small>Kept in GPU memory</small><span style="font-weight:600">${s[2]}</span></div><div><small>If the work is split across GPUs</small><span style="font-weight:600">${s[3]}</span></div></div>
+     <div class="ctl"><button id="tsp" ${k?'':'disabled'}>Previous stage</button><button id="tsn" class="pri" ${k<L.length-1?'':'disabled'}>Next stage</button></div>`;
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; k = 0; st.v.ts_m = m; st.v.ts_k = 0; save(); draw(); });
+    el.querySelector('#tsp').onclick = () => { k--; st.v.ts_k = k; save(); draw(); };
+    el.querySelector('#tsn').onclick = () => { k++; st.v.ts_k = k; save(); draw(); };
+  };
+  draw();
+}
+
+function figMem(el){
+  const P = [1e9,7e9,13e9,70e9,175e9,405e9,1e12], PL = ['1B','7B','13B','70B','175B','405B','1T'];
+  let m = st.v.mm_m ?? 0;
+  const WAYS = [
+    ['Data parallelism','Every GPU holds the whole model and gets a different slice of the batch.','different gradients on every GPU'],
+    ['Tensor parallelism','Each layer\'s weight matrix W is cut into pieces, one per GPU.','pieces or partial sums of every layer\'s output'],
+    ['Pipeline parallelism','Each GPU holds a few consecutive layers, like stations on an assembly line.','activations handed from one stage to the next'],
+    ['Expert parallelism (MoE)','The model has many "expert" sub-networks; each GPU holds a few, and each token visits only one or two.','tokens that must travel to their expert\'s GPU']];
+  const draw = () => {
+    el.innerHTML = `<h3>How many 80 GB GPUs does the model need?</h3>
+     <div class="ctl seg"><button data-m="0" aria-pressed="${m==0}">Training (16 bytes per parameter)</button><button data-m="1" aria-pressed="${m==1}">Inference (2 bytes per parameter)</button></div>
+     <div class="sl"><span>Parameters</span><input type="range" min="0" max="${P.length-1}" step="1" data-k="mm_p" value="3"><b id="mml"></b></div>
+     <div class="kv"><div><small>Memory for the model ${m?'weights':'states'}</small><strong id="mmb"></strong></div><div><small>GPUs needed, at least</small><strong id="mmg"></strong></div></div>
+     <p style="font-size:13px;color:var(--mut);margin:8px 0 0">Model states only. Activations, which grow with the batch, come on top of this.</p>
+     <h3 style="margin-top:16px">Four ways to split the work</h3>
+     <div class="kv">${WAYS.map(w=>`<div><small>${w[0]}</small><span>${w[1]}</span><span style="display:block;margin-top:6px;font-size:14px"><b>Must exchange:</b> ${w[2]}</span></div>`).join('')}</div>`;
+    keep(el);
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; st.v.mm_m = m; save(); draw(); });
+    const upd = () => { const j = +el.querySelector('[data-k=mm_p]').value, b = P[j]*(m?2:16);
+      $('#mml').textContent = PL[j]; $('#mmb').textContent = b>=1e12?(b/1e12).toPrecision(3)+' TB':(b/1e9).toPrecision(3)+' GB'; $('#mmg').textContent = Math.ceil(b/80e9); };
+    el.querySelector('[data-k=mm_p]').addEventListener('input', upd); upd();
+  };
+  draw();
+}
+
+function classEnd(){
+  app.innerHTML = `<main class="wrap"><div class="stephead"><span class="n">✓</span><h1 tabindex="-1" id="sh">End of the class demos</h1></div>
+   <div class="ctl"><button id="bk">Back to the last demo</button><a href="#home">Open the students' home session</a></div></main>`;
+  $('#bk').onclick = () => { st.s = S.length-1; save(); render(); };
+}
+
+/* ---------- the book ---------- */
+const HPARTS = ['Part 1 · Background','Part 2 · Collectives','Part 3 · First taste of cost'];
+const PARTS = MODE === 'class' ? ['Class demos'] : HPARTS;
+const HOME = [
+ {p:0, m:14, t:'One training step', fig:figStep,
+  vids:[['3Blue1Brown, "Large Language Models explained briefly"','7 min 58 s · how an LLM predicts the next word, how training tunes its parameters with backpropagation on huge amounts of text, and why it needs GPUs.','https://www.3blue1brown.com/lessons/mini-llm'],
+        ['Optional, for more on the backward pass: 3Blue1Brown, "Backpropagation, intuitively"','12 min 47 s · watch it if backpropagation is new to you, or at 1.5× speed as a refresher.','https://www.3blue1brown.com/lessons/backpropagation']],
+  b:`<p>The video shows the big picture: an LLM is trained by repeating one step over and over, on thousands of GPUs. Everything in this unit happens inside that step, so let's look at it closely. A neural network is a stack of layers, and each layer is mostly a matrix multiplication: Y = f(X·W), where X is the input, W the layer's weights and f a simple function applied to every entry.</p><p><b>Training</b> repeats one step millions of times: a <b>forward</b> pass computes the output, a <b>loss</b> says how wrong it is, a <b>backward</b> pass computes a gradient for every weight, and an <b>optimizer</b> nudges the weights. <b>Inference</b> (using the trained model, for example a chatbot answering you) runs the forward pass only.</p><p>Step through the training step below, then switch to inference and compare.</p>`,
+  w:[['Gradient','for each weight, how much the loss would change if that weight changed a little. Same size as the weights themselves.'],['Activations','the outputs of each layer during the forward pass. Training keeps them, because the backward pass needs them.'],['Batch','the group of training examples used in one step.']],
+  c:{q:'What does inference skip, compared with a training step?', o:[['The forward pass','Inference is the forward pass; that is how it produces an answer.'],['The backward pass and the weight update, so no gradients are computed','Right. That is also why inference needs much less memory, and why gradient all-reduce does not exist in inference.'],['The matrix multiplications','The forward pass is made of matrix multiplications.']], r:1}},
+ {p:0, m:5, t:'Why one GPU is not enough', fig:figMem,
+  q:[['Mixed-precision Adam has K=12. In total, this results in 2Ψ+2Ψ+KΨ=16Ψ bytes of memory requirement. [...] For a model such as GPT-2 with 1.5 Billion parameters, this leads to a memory requirement of at least 24 GB','Rajbhandari et al., ZeRO, SC 2020, Sec. 3.1 (Ψ is the number of parameters)']],
+  b:`<p>Training needs much more memory than the weights alone: for every parameter there are 2 bytes of weights, 2 bytes of gradient and 12 bytes of optimizer state, 16 bytes in total, before counting activations. A large model does not fit on one GPU, and even when it fits, one GPU would take years. So the work is split across many GPUs, in four basic ways.</p><p>Try the calculator, then read the four ways below it. Each one forces the GPUs to exchange data: that exchange is a collective, the topic of the next steps.</p>`,
+  w:[['Parameter','one weight of the model. "A 70B model" has 70 billion of them.'],['Optimizer state','extra numbers the optimizer keeps per weight. Adam keeps two (momentum and variance), plus a full-precision copy of the weight.'],['FSDP / ZeRO','data parallelism where each GPU stores only 1/p of the weights, gradients and optimizer state, and gathers the full weights of a layer just before using them.']],
+  c:{q:'A 70B-parameter model, trained with mixed-precision Adam on 80 GB GPUs. How many GPUs do the model states alone need, at least?', o:[['1: 70B parameters × 2 bytes is 140 GB','That is the weights only, and 140 GB is already more than one 80 GB GPU.'],['About 2','That would fit the weights for inference (140 GB), not training.'],['About 14: 70B × 16 bytes ≈ 1.1 TB','Right. And that is before activations. This is why training is split across GPUs, and why FSDP / ZeRO shard the model states.']], r:2}},
+
+ {p:1, m:5, t:'Where collectives come from', fig:figGallery,
+  pre:`<p>Collectives are older than deep learning. They come from <b>high-performance computing (HPC)</b>: supercomputers that split one big scientific job, such as a weather or physics simulation, across hundreds or thousands of processors. Each processor works on its own part of the problem, and every so often they must exchange data, for example to agree on a global sum or to share boundary values.</p>
+  <p>In the early 1990s every machine had its own way to send messages. Vendors, researchers and users then agreed on one standard: the <b>Message Passing Interface (MPI)</b>, whose first version appeared in 1994. Next to point-to-point send and receive, MPI defined a set of <b>collective operations</b> that every process calls together: broadcast, reduce, all-reduce, gather, all-gather, scatter, reduce-scatter, all-to-all and a few more. Libraries such as MPICH spent the next decades making them fast.</p>
+  <div class="tl">${[['1994','The MPI standard defines the collectives'],['2005','MPICH paper: collectives take a large share of the run time'],['2017','Baidu brings HPC\'s ring all-reduce to deep-learning training'],['Today','NCCL runs the same collectives on thousands of GPUs']].map(e=>`<div><b>${e[0]}</b><span>${e[1]}</span></div>`).join('')}</div>
+  <p>The quote below is from that MPICH paper, and it explains why so much effort went into collectives.</p>`,
+  q:[['A five-year profiling study of applications running in production mode on the Cray T3E 900 at the University of Stuttgart revealed that more than 40% of the time spent in MPI functions was spent in the two functions MPI_Allreduce and MPI_Reduce','Thakur, Rabenseifner and Gropp, IJHPCA 2005, Sec. 1']],
+  b:`<p>That was supercomputing in the early 2000s. When deep learning grew beyond one GPU, it reused the same operations and the same algorithms. Training a large model today is the same story at a bigger scale: thousands of GPUs compute for a while, then they all stop and exchange data before the next step can start.</p><p>The key idea of a <b>collective</b> is <b>synchronization of a group</b>. Every GPU in the group calls the same operation with its own <b>input</b>, the state at the start. When the operation ends, every GPU holds its <b>output</b>, and the group is in an agreed, synchronized state, so the computation can continue. If one GPU arrives late, the whole group waits.</p><p>A handful of collectives cover most of what training needs, and new variants keep appearing. Pick one at a time below, read what it does, and compare its input on the left with its output on the right. Switch to Numbers to see a worked example.</p>`,
+  w:[['Collective','an operation that a whole group of GPUs (or CPUs) calls together: each starts with an input, and all end synchronized, each with its output.'],['Rank','one participant in a collective, usually one GPU. With p ranks, they are numbered 0 to p−1.']],
+  c:{q:'Which collective leaves every GPU with the sum of everyone\'s gradients?', o:[['Reduce','Reduce puts the sum on one GPU only (the root).'],['All-Reduce','Right. Everyone contributes and everyone gets the same sum.'],['All-Gather','All-gather shares the pieces but never adds them up.'],['All-to-All','All-to-all moves different pieces to different GPUs, with no adding.']], r:1}},
+ {p:1, m:5, t:'The parallelism picks the collective', fig:figPuzzle,
+  pre:`<p>A network is a stack of layers, and most of a layer's work is one matrix product, <b>Y = X·W</b>. X holds the activations, one row per token. W holds the layer's weights. Y is the output, and it becomes the next layer's input. The examples below use this small example, with 2 tokens and 4 features:</p><div class="mxrow">${mx(XM,null,'X')} × ${mx(WM,null,'W')} = ${mx([[61,43,54,60],[53,51,32,43]],null,'Y')}</div><p>With several GPUs, each GPU holds only some of these numbers, a <b>shard</b>. The way one layer leaves Y may not be the way the next layer, or the optimizer, needs it. That is where a collective comes in.</p>`,
+  q:[['Consecutive layers may require re-sharding: converts the output sharding of layer ℓ to the input sharding of layer ℓ+1. Performed with collective operations.','Collectives slides (C. Avin), "Resharding & Collective Operations"']],
+  b:`<p>Nobody chooses a collective for its own sake. It falls out of how the work was split. Split the batch (data parallelism) and the gradients must be summed. Split a weight matrix (tensor parallelism) and each GPU computes only part of the layer's output.</p><p>Work through the two examples below. In each, look at what every GPU holds, predict the collective, then check. Two questions decide it: does anything need adding up, and who needs the result? In class we will do more cases, including splits where the GPUs end up with partial sums.</p>`,
+  w:[['Sharding','cutting a tensor into pieces (shards) that live on different GPUs, by rows or by columns.'],['Data parallelism','every GPU holds the whole model and works on a different slice of the batch.'],['Tensor parallelism','one layer\'s weights are split across GPUs, and each GPU computes part of the layer.']],
+  c:{q:'In which of the two examples do the GPUs have to add numbers together?', o:[['Only example 1','Right. The gradients are summed (all-reduce). In example 2 the pieces of Y are only shared (all-gather).'],['Only example 2','In example 2 each GPU already has final values for its columns of Y. They only need to be shared.'],['Both','In example 2 nothing is added: the columns of Y are complete, they are only copied to the other GPU.']], r:0}},
+ {p:2, m:4, t:'A model for cost: α + nβ', fig:figAlphaBeta,
+  q:[['We assume that the time taken to send a message between any two nodes can be modeled as α + nβ, where α is the latency (or startup time) per message, independent of message size, β is the transfer time per byte, and n is the number of bytes transferred.','Thakur, Rabenseifner and Gropp, IJHPCA 2005, Sec. 3']],
+  b:`<p>Every algorithm in this unit is a sequence of rounds, and each round costs α + nβ. Counting rounds and bytes is all it takes to compare algorithms. The same paper adds γ, the cost per byte of the additions; we will mostly ignore it.</p><p>Move the sliders. Notice how small messages are all α, and big ones are all nβ.</p>`,
+  w:[['α (alpha)','the fixed cost of one message: software, NIC and switch delays. Microseconds.'],['β (beta)','seconds per byte, so 1/β is the bandwidth. At 400 Gb/s, β = 0.02 ns per byte.']],
+  c:{q:'A 1 KB message on a 400 Gb/s link with α = 5 µs. What dominates the time?', o:[['α: the transfer itself takes only about 20 ns','Right. 1 KB at 50 GB/s is about 20 ns, far less than 5 µs. A faster link would barely help.'],['nβ: 400 Gb/s is too slow for 1 KB','Work it out: 1,024 bytes × 8 / 400×10⁹ ≈ 20 ns.'],['They are about equal','They are equal only around n ≈ 250 KB at these settings.']], r:0}},
+ {p:2, m:4, t:'Two obvious ways, in an ideal network', fig:figIdeal, fig0:figTopo,
+  pre:`<p>After every backward pass, the GPUs that train one model must <b>synchronize</b>: all-reduce their gradients before anyone can take the next step. How would you do it if nobody told you? Most people come up with one of two ideas:</p><ul><li><b>Parameter server.</b> Add one more machine, the server. Every GPU sends its gradient to the server, the server adds them up and sends the sum back to every GPU. Two rounds.</li><li><b>Everyone to everyone.</b> No server. Every GPU sends its whole gradient to every other GPU, then each GPU adds up what it received. One round.</li></ul><p>Start with an <b>ideal network</b>: every pair of machines that talks has its own direct link, and all links work at the same time. Each message costs α + nβ, as in step 5.</p>`,
+  q:[['Time Complexity: O(α + βn), as data can be shared in constant time between nodes. Message Complexity: O(pn), where p is the number of nodes (since each node sends messages to all other nodes).','Collectives slides (C. Avin), "Complete graph"']],
+  b:`<p>In the ideal network both ideas are fast: one or two rounds of α + nβ, whatever p is. The difference is the <b>total amount of data</b>. The parameter server moves 2p·n bytes. Everyone to everyone sends every gradient p−1 times, p(p−1)·n bytes, which grows like p². One round fewer costs about p/2 times more data: a trade-off between time and total data.</p><p>Drag p and compare. Then ask yourself: does a real data center look like this?</p>`,
+  w:[['Parameter server','one machine (or a few) that collects gradients from all workers, adds them and sends back the result.'],['Round','one phase in which machines send messages at the same time; the next round starts when all of them have arrived.']],
+  c:{q:'In the ideal network, why might you still prefer the parameter server?', o:[['It needs fewer rounds','It needs two rounds, everyone to everyone needs one.'],['It puts far less data on the network: 2p·n against p(p−1)·n','Right. One extra round buys a much smaller total, which matters when the network is shared.'],['Its time does not depend on α','Both pay α per round; the server pays it twice.']], r:1}},
+ {p:2, m:4, t:'Back to reality: a fat tree and one NIC', fig:figNaive,
+  pre:`<p>A real data center is not the ideal network. The GPUs sit in racks of a <b>fat tree</b>, and the scheduler may place the GPUs of one job, and the parameter server, in different racks.</p>${ftSVG()}<p><b>Our model from now on:</b> the network is <b>non-blocking</b> (the fat tree itself never slows anything down), and every GPU, and the server, has <b>a single NIC</b>: one link into the network, which can send and receive at full speed at the same time. Sending k messages of n bytes through one NIC takes k·nβ, whether they go to one machine or to k different ones. The two ideas keep their 2 rounds and 1 round, but a round now lasts as long as its busiest NIC needs. We compare only the nβ term, the part that grows with the gradient size.</p>`,
+  b:`<p>With a <b>parameter server</b>, all GPUs send to one machine at once: the messages pile up at its one NIC (<b>incast</b>), so each of its two rounds lasts p message times, 2p·nβ in all, while the GPUs' NICs sit almost idle. With <b>everyone to everyone</b>, each GPU must push p−1 copies of its gradient through its one NIC, so its single round lasts (p−1)·nβ. That is shorter than the server's, but every gradient is still sent p−1 times.</p><p>The total data is the same as in the ideal network. What changed is time: with one NIC, both ideas get slower as p grows. Drag p and compare.</p>`,
+  w:[['Incast','many senders sending to one receiver at the same time. Their messages share the receiver\'s one NIC and must queue.'],['Busiest link','the NIC link that carries the most bytes in a round. It sets how long the round lasts, because everyone waits for the last byte.']],
+  c:{q:'With 8 GPUs, which statement is true?', o:[['The parameter server is faster, because it sends less data','It sends less in total, but all of it queues at the server\'s one link: 16 message times against 7.'],['Everyone to everyone finishes sooner, but sends about 3.5 times more data in total','Right. 7 message times against 16, but 56n bytes against 16n. Faster, at the cost of many duplicate copies.'],['Both take the same time, because both need only one or two rounds','Rounds are not equal: a round lasts as long as its busiest link needs.']], r:1}},
+ {p:2, m:8, t:'Ring all-reduce, step by step', fig:figRing,
+  q:[['For long messages and predefined reduction operations, we use Rabenseifner\'s algorithm for allreduce, which does a reduce-scatter followed by an allgather.','Thakur, Rabenseifner and Gropp, IJHPCA 2005, Sec. 4.5'],['This algorithm is good in bandwidth use when the number of processes is not a power of two, but the latency scales with the number of processes.','Same paper, Sec. 5.3, on the ring algorithm']],
+  b:`<p>In step 7, with one NIC per GPU, the parameter server sent little data but queued it all at one NIC, and everyone to everyone sent every gradient p−1 times through each NIC. Can we keep every NIC lightly loaded and still send little in total? Yes, if we accept more rounds. With the same model as in step 7 (non-blocking network, one NIC per GPU), put the GPUs in a ring, and let each one send only small pieces to its right neighbour. No GPU and no link is special, so nothing queues, and nothing is sent more often than needed. The trick behind it: <b>all-reduce = reduce-scatter + all-gather</b>. Cut the gradient into p chunks. In the ring version each GPU only ever talks to its right neighbour, passing one chunk per step.</p><p>Write down your two predictions, then step through the animation with Forward and Back. Each arrow shows the chunk and the value sent, and the list under the figure shows how each new value was computed. Try p = 3 and p = 5 too.</p>`,
+  w:[['Chunk','one of the p equal pieces of the gradient, n/p bytes each.'],['Reduce-scatter phase','p−1 steps; afterwards each GPU owns one fully summed chunk.'],['All-gather phase','p−1 more steps; afterwards every GPU has every summed chunk.']],
+  c:{q:'Compared with everyone to everyone, what does the ring give up?', o:[['Bytes per link: each GPU sends more','No. Each GPU sends 2(p−1)/p × n, less than 2n, against (p−1) × n for everyone to everyone.'],['Total data: it puts more bytes on the network','No. The ring sends 2(p−1)n in total, against p(p−1)n, about as little as the parameter server.'],['Rounds: 2(p−1) of them instead of 1, and each round costs α','Right. T = 2(p−1)α + 2(p−1)/p · nβ. For big messages the nβ term wins and the ring is excellent; for small messages, or thousands of GPUs, the α term hurts. Class starts here.']], r:2}}
+];
+const CLS = [
+ {p:0, m:8, t:'Your turn: race the algorithms', fig:figRace,
+  q:[['Based on the number of processes and the buffer size, the reduction routine must decide which algorithm to use. This decision is not easy and depends on a number of factors.','Thakur, Rabenseifner and Gropp, IJHPCA 2005, Sec. 5.4'],['For allreduce, we use a recursive doubling algorithm for short messages','Same paper, Sec. 4.5']],
+  b:`<p>Now you are the library. Four classic algorithms (and the parameter server) are on the track, each with its own count of rounds and bytes. <b>Recursive doubling</b> pairs GPUs at distance 1, 2, 4… and swaps whole vectors: few rounds, many bytes. <b>Rabenseifner</b> does reduce-scatter by recursive halving, then all-gather by recursive doubling: few rounds and few bytes. Change the sliders and complete the three goals.</p>`,
+  w:[['Recursive doubling','log₂ p rounds; in each, GPU i exchanges its whole vector with GPU i XOR 2ᵏ. T = log₂p·α + log₂p·nβ.'],['Rabenseifner','reduce-scatter by recursive halving plus all-gather by recursive doubling. T = 2log₂p·α + 2(p−1)/p·nβ.']],
+  c:{q:'In this model Rabenseifner is never slower than the ring. Why do real libraries such as NCCL still use rings so much?', o:[['A ring only uses neighbour links, which map onto the physical links (NVLink, rails) without two messages fighting for one link','Right. The model assumes any two GPUs talk at full speed with no contention. Rings fit real topologies and pipeline well. Bring this to class.'],['The ring sends fewer bytes','Both send 2(p−1)/p × n.'],['α is zero on GPUs','α is a few microseconds; at thousands of GPUs, 2(p−1)α is large. That is why NCCL also has trees.']], r:0}},
+ {p:0, m:5, t:'What NCCL actually does', fig:figNccl,
+  q:[['To increase bandwidth utilization, NCCL employs a double binary tree structure.','Demystifying NCCL, arXiv 2507.04786 (2025)'],['The Simple protocol is designed to maximize bandwidth utilization and is used for large message transfers.','Same paper, on protocols']],
+  b:`<p>NCCL is the library that runs collectives on NVIDIA GPUs. It has both families from the race: <b>rings</b> for bandwidth and <b>trees</b> for latency. Its tree is a <i>double</i> binary tree: two trees, each carrying half the data, built so that a GPU that is an inner node in one tree is a leaf in the other. On top of the algorithm it picks a <b>protocol</b>, which decides how a receiver knows that data has arrived.</p><p>Inside a server, GPUs talk over NVLink; between servers, over the network. Real all-reduces are therefore <b>hierarchical</b>: fast inside the box, then across boxes.</p>`,
+  w:[['NCCL','NVIDIA Collective Communications Library. PyTorch calls it for every all-reduce in distributed training.'],['LL / LL128 / Simple','NCCL\'s three protocols: low latency with small flagged units, a middle ground with 128-byte units, and full bandwidth with memory fences.']],
+  c:{q:'Why would NCCL use a tree rather than a ring for a 64 KB all-reduce on 1,024 GPUs?', o:[['The tree sends fewer bytes per GPU','For large messages the ring is the more byte-efficient one.'],['The ring needs 2(p−1) ≈ 2,000 steps, so α dominates; the tree needs about 2 log₂ p ≈ 20','Right. For a small message the cost is almost all α, so fewer steps wins.'],['Trees avoid the network','Both use the same network.']], r:1}},
+ {p:0, m:4, t:'Measuring it: algbw and busbw', fig:figBus,
+  q:[['Algorithm bandwidth is using the most commonly used formula for bandwidth : size (S) / time (t).','NCCL tests, performance notes'],['Using this bus bandwidth, we can compare it with the hardware peak bandwidth, independently of the number of ranks used.','Same document']],
+  b:`<p>When you benchmark a collective (with the standard <code>nccl-tests</code> tool), you get two numbers. <b>algbw</b> is simply size over time. <b>busbw</b> corrects it by how much data each rank really had to move. For all-reduce that factor is 2(n−1)/n, exactly the ring's byte count from step 5, with n here meaning the number of ranks.</p>`,
+  w:[['algbw','size of the buffer divided by the time the collective took.'],['busbw','algbw times a factor per collective (all-reduce 2(n−1)/n; reduce-scatter, all-gather and all-to-all (n−1)/n; broadcast and reduce 1).']],
+  c:{q:'Why does busbw for all-reduce multiply algbw by 2(n−1)/n?', o:[['To make the number look bigger','It is not marketing: it is the actual bytes per rank.'],['Because each rank must send about 2(n−1)/n bytes for every byte of the buffer, so busbw is the speed the links really ran at','Right. That is why busbw can be compared with the link\'s peak whatever n is.'],['Because the buffer is copied twice in memory','The factor counts network traffic, not memory copies.']], r:1}},
+ {p:0, m:4, t:'Let the network do the math', fig:figSharp,
+  q:[['CollNet algorithms leverage NVIDIA SHARP','Demystifying NCCL, arXiv 2507.04786 (2025)'],['At large, current networks (Ethernet) are not optimized for collective. Failure is a larger issue: the whole collective may fail.','Collectives slides (C. Avin), "Discussion"']],
+  b:`<p>So far the switches only forwarded packets. What if the switch could add? Then each GPU sends its vector up once and gets the sum back once. That is the idea behind <b>in-network reduction</b>, such as SHARP in InfiniBand switches and NVLink SHARP inside NVLink switch systems (NCCL calls these algorithms CollNet and NVLS).</p><p>It is also where this course's earlier units meet: a collective is a synchronized burst on every link at once, so routing, congestion control and lossless networks all decide how fast it finishes, and one failed link can stall the whole job.</p>`,
+  w:[['In-network reduction','switches that add the data passing through them, so the sum is computed on the way.'],['SHARP','Scalable Hierarchical Aggregation and Reduction Protocol: NVIDIA\'s in-network reduction for InfiniBand and NVLink switches.']],
+  c:{q:'What does in-network reduction save compared with a ring all-reduce?', o:[['Nothing, it only moves the work','It removes real traffic and rounds.'],['About half of the bytes each GPU sends, and most of the latency steps','Right. Each GPU sends n instead of about 2n, in a couple of hops instead of 2(p−1) steps. The price: special switches that must do arithmetic and keep state.'],['The need for any network at all','The data still crosses the network once in each direction.']], r:1}}
+];
+const S = MODE === 'class' ? CLS : HOME;
+const TOTAL = S.reduce((a,x)=>a+x.m,0);
+/* GATE = true: students must press "I have read it" and answer the check before Next. false: free review mode. */
+const GATE = MODE !== 'class'; // students must read the quote and answer the check; the class view stays free
+
+let stopFig = null;
+function render(){
+  if (stopFig) { stopFig(); stopFig = null; }
+  window.scrollTo(0,0);
+  if (st.s < 0) return cover();
+  if (st.s >= S.length) return MODE === 'class' ? classEnd() : endPage();
+  const i = st.s, x = S[i], read = !GATE || !x.q || !!x.vids || !!st.read[i], ok = !GATE || !!st.ok[i];
+  const left = S.slice(i).reduce((a,y)=>a+y.m,0);
+  app.innerHTML = `<header class="top"><div class="wrap"><div class="toprow"><b>${PARTS[x.p]}</b><span><b style="font-size:14px">Step ${i+1} of ${S.length}</b> · ${x.m} min · about ${left} min left</span></div>
+    <div class="prog" aria-label="Progress through the book">${S.map((y,j)=>`<button class="pg" data-g="${j}" style="flex:${y.m}" aria-label="Go to step ${j+1}: ${esc(y.t)}" title="${j+1}. ${esc(y.t)}" ${GATE && !st.ok[j] && j>i ? 'disabled' : ''}><i class="${j<i?'done':j===i?'cur':''}"></i></button>`).join('')}</div></div></header>
+   <main class="wrap"><div class="stephead"><span class="n">${i+1}</span><h1 tabindex="-1" id="sh">${x.t}</h1></div>
+   ${x.pre ? `<div class="body">${x.pre}</div>` : ''}${x.fig0 ? '<div class="fig" id="fig0"></div>' : ''}
+   ${x.vids ? `<section class="readbox"><p class="lead">Start with the video (click its title), then continue below.</p>${x.vids.map(v=>`<div class="vid" style="margin-top:8px"><b><a href="${esc(v[2])}" target="_blank" rel="noopener">▶ ${esc(v[0])}</a></b><span>${esc(v[1])}</span></div>`).join('')}</section>` : x.q ? `<section class="readbox"><p class="lead">${read?'The quote from the source. Open it again any time.':'Start with the source. Read the quote in the authors\' own words, then continue.'}</p>
+    <details class="q" ${read?'':'open'}><summary>Read the source <small>${x.q.length} short quote${x.q.length>1?'s':''}</small></summary>${x.q.map(q=>`<blockquote>${esc(q[0])}<span class="cite">${esc(q[1])}</span></blockquote>`).join('')}</details>
+    ${read?'':'<button class="pri" id="rd">I have read it</button>'}</section>` : ''}
+   <div id="rest"></div></main>
+   <footer class="nav"><div class="wrap"><button id="bk">Back</button><span id="hint">${!read?'Read the quote, then press "I have read it"':ok?'':'Answer the question to unlock Next'}</span><button class="pri" id="nx" ${ok?'':'disabled'}>${i===S.length-1?(MODE==='class'?'Done':'Finish'):'Next'}</button></div></footer>
+   <p class="wrap src">Based on the course slides (Collectives, C. Avin); 3Blue1Brown, "Large Language Models explained briefly" and "Backpropagation, intuitively"; S. Rajbhandari et al., "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models", SC 2020; R. Thakur, R. Rabenseifner and W. Gropp, "Optimization of Collective Communication Operations in MPICH", Int. J. High Performance Computing Applications 19(1), 2005; the performance notes of NVIDIA's nccl-tests; and "Demystifying NCCL: An In-depth Analysis of GPU Communication Protocols and Algorithms", arXiv 2507.04786, 2025. Quotes are short excerpts for teaching. Please read the sources themselves.</p>`;
+  $('#sh').focus({preventScroll:true});
+  $('#bk').onclick = () => { st.s--; save(); render(); };
+  $('#nx').onclick = next;
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st.s = +b.dataset.g; save(); render(); });
+  if (!read && $('#rd')) $('#rd').onclick = () => { st.read[i] = true; save(); render(); };
+  else rest(i);
+}
+function next(){ if (GATE && !st.ok[st.s]) return; st.s++; save(); render(); }
+function rest(i){
+  const x = S[i], el = $('#rest');
+  el.innerHTML = `<div class="body">${x.b}</div>${x.w.map(w=>`<div class="word"><em>New word</em><span><b>${w[0]}</b> ${w[1]}</span></div>`).join('')}<div class="fig" id="fig"></div><aside class="check" id="chk"></aside>`;
+  if (x.fig0 && $('#fig0')) x.fig0($('#fig0'));
+  stopFig = x.fig($('#fig')) || null;
+  drawCheck(i);
+}
+function drawCheck(i){
+  const c = S[i].c, el = $('#chk'), ok = !!st.ok[i], tried = st.v['ck'+i] || [];
+  el.innerHTML = `<div class="k">Check yourself</div><h3>${c.q}</h3>${c.o.map((o,j)=>{
+      const cls = ok && j===c.r ? 'right' : tried.includes(j) && j!==c.r ? 'wrong' : '';
+      return `<button class="opt ${cls}" data-j="${j}" ${ok?'disabled':''}><b>${'ABCD'[j]}${cls==='right'?' ✓':''}</b><span>${o[0]}</span></button>`; }).join('')}
+    <p class="fb" role="status">${ok ? c.o[c.r][1] : tried.length ? 'Not quite. ' + c.o[tried[tried.length-1]][1] + ' Try again.' : ''}</p>`;
+  el.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
+    const j = +b.dataset.j; st.v['ck'+i] = [...tried, j];
+    if (j === c.r) { st.ok[i] = true; $('#nx').disabled = false; $('#hint').textContent = ''; }
+    save(); drawCheck(i);
+  });
+}
+function cover(){
+  const ring = (() => { let s = '<svg viewBox="0 0 400 360" role="img" aria-label="Four GPUs passing chunks around a ring">'; const P=[[200,60],[340,180],[200,300],[60,180]];
+    s += `<defs><marker id="ca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--acc)"/></marker></defs>`;
+    for (let i=0;i<4;i++){ const [x1,y1]=P[i],[x2,y2]=P[(i+1)%4]; s += `<path d="M${x1},${y1} Q${(x1+x2)/2+((y2-y1))*0.25},${(y1+y2)/2-((x2-x1))*0.25} ${x2},${y2}" fill="none" stroke="var(--acc)" stroke-width="4" marker-end="url(#ca)" opacity=".9"/>`; }
+    for (let i=0;i<4;i++){ const [x,y]=P[i]; s += `<rect x="${x-58}" y="${y-34}" width="116" height="68" rx="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="${x}" y="${y-10}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">GPU ${i}</text>`;
+      for (let c=0;c<4;c++) s += `<rect x="${x-50+c*25}" y="${y+2}" width="22" height="22" rx="4" fill="${c===(i+1)%4?'var(--acc)':GC[i]}" opacity="${c===(i+1)%4?1:.8}"/>`; }
+    return s + '</svg>'; })();
+  app.innerHTML = `<main class="wrap"><section class="cover"><div><h1>${MODE==='class'?'Collectives: class demos':'Collectives: how GPUs talk while they train'}</h1><p class="lede">${MODE==='class'?'Projector demos for session 2: the algorithm race, what NCCL picks, busbw, and switches that add. Each one ends with a question you can use as a class poll.':'A short, hands-on warm-up before Sunday\'s class. We start with what one training step does, then see why the work is split across GPUs, which exchange (collective) each split needs, and a first taste of how fast it can be.'}</p></div>${ring}</section>
+   <div class="parts">${(MODE==='class'?[['Demo 1','The race','Ring, recursive doubling, Rabenseifner, tree and parameter server under α + nβ.'],['Demos 2 and 3','NCCL and busbw','What NCCL tends to pick, and how to read an nccl-tests result.'],['Demo 4','Switches that add','In-network reduction (SHARP, NVLS).']]:[['Part 1','Background','One training step, forward and backward, and why one GPU is not enough.'],['Part 2','Collectives','Where collectives come from (MPI and HPC), the main collectives, and how the way you split a model decides which one you need.'],['Part 3','First taste of cost','The α + nβ model, the bottleneck of the obvious ways, and the ring all-reduce step by step.']]).map(c=>`<div class="part"><small>${c[0]}</small><h3>${c[1]}</h3><p>${c[2]}</p></div>`).join('')}</div>
+   <div class="startrow"><button class="pri" id="go" style="min-width:160px">${st.s===-1 && Object.keys(st.read).length?'Continue':'Start'}</button><span>About ${TOTAL} minutes · ${S.length} short steps · use Next and Back, the arrow keys, or click the progress bar</span></div></main>`;
+  $('#go').onclick = () => { st.s = Object.keys(st.read).length ? Math.min(S.length-1, Math.max(...Object.keys(st.read).map(Number))) : 0; save(); render(); };
+}
+function endPage(){
+  app.innerHTML = `<header class="top"><div class="wrap"><div class="toprow"><b>Done</b><span>All ${S.length} steps</span></div><div class="prog">${S.map(y=>`<i style="flex:${y.m}" class="done"></i>`).join('')}</div></div></header>
+  <main class="wrap end"><div class="stephead"><span class="n">✓</span><h1 tabindex="-1" id="sh">See you in class</h1></div>
+   <h2>Coming up in class</h2><p>We will start from a question for you to think about now: steps 7 and 8 assumed one NIC per GPU, so what would change if every GPU had more than one? Then we will match more ways of splitting the work to their collectives, do a ring all-reduce with people instead of GPUs, race the algorithms (ring, recursive doubling, Rabenseifner, trees) at 1,024 GPUs, see what NCCL actually picks, and meet switches that do the adding.</p>
+   <h2>Your question for class</h2>
+   <p>Write down <b>one question you had, or one thing you misunderstood</b> (or are still not sure about) while working through this book. One or two sentences is enough. You don't hand it in. Bring it to class: <b>your job is to raise it and get an answer during the class.</b></p>
+   <textarea id="tk" data-k="ticket" aria-label="Your question for class" placeholder="For example: why does NCCL use rings if Rabenseifner has fewer steps?"></textarea>
+   <div class="ctl"><button class="pri" id="cp">Copy my question</button><span id="cpm" role="status" style="font-size:14px;color:var(--mut)"></span></div>
+   <h2>Using AI: yes, but as a sparring partner</h2>
+   <ol><li><b>Try first.</b> Run the simulation and write your own answer, even if you're unsure.</li>
+   <li><b>Then ask the AI to challenge you.</b> For example: "Here is how I think ring all-reduce works: … Ask me questions to check whether I understand it. Don't give me the answer."</li>
+   <li><b>Check every formula against the source.</b> AI tools often mix up the costs of ring, recursive doubling and Rabenseifner. If the AI and the paper disagree, the paper wins, and that disagreement is a good question for class.</li></ol>
+   <div class="ctl" style="margin:26px 0"><button id="bk">Back to step ${S.length}</button><button id="rs">Start again</button></div></main>`;
+  keep(app);
+  $('#sh').focus({preventScroll:true});
+  $('#bk').onclick = () => { st.s = S.length-1; save(); render(); };
+  $('#rs').onclick = () => { st = {s:0, read:{}, ok:{}, v:{ticket: st.v.ticket||''}}; save(); render(); };
+  $('#cp').onclick = () => { navigator.clipboard.writeText($('#tk').value).then(()=>{$('#cpm').textContent='Copied.';}).catch(()=>{$('#cpm').textContent='Copy did not work here. Select the text and copy it yourself.';}); };
+}
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || st.s < 0) return;
+  if (e.key === 'ArrowRight' && st.s < S.length) next();
+  if (e.key === 'ArrowLeft' && st.s > 0) { st.s--; save(); render(); }
+});
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => st);
+const start = d => { load(d); render(); };
+hot?.ready ? hot.ready(start) : start(hot?.data ?? st);
+}
+</script>
+</body>
+</html>
