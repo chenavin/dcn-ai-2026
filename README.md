@@ -2,6 +2,8 @@
 
 Course materials for Communication Networks for Data Centers and AI (Ben-Gurion University, course 361-2-2460, semester A 2026–27), taught by Chen Avin.
 
+The pages are made by Claude (Anthropic); their content is reviewed and approved by Chen Avin.
+
 The site is served with GitHub Pages from the `main` branch at https://chenavin.github.io/dcn-ai-2026/.
 
 ## Units
