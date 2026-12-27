@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 8 collectives: exam questions</title>
+<meta name="claude:search" content="Four multiple-choice exam questions on collective communication for a data-center networking course: matching parallelism to collectives, the alpha-beta cost model, telling all-reduce algorithms apart by how they work, and in-network reduction. Each question has a box for a short written explanation; the answer and the explanation open separately, each with its own button. Laid out as numbered question cards with small diagrams and tables.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1417);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#555c66,#a6b0b6);--line:light-dark(#d7dde3,#2b353b);--card:light-dark(#f4f7f9,#162024);--acc:light-dark(#0b5d63,#5cc6cc);--accbg:light-dark(#e3f1f1,#123236);--ok:light-dark(#1f7a3a,#6fd08c);--okbg:light-dark(#e6f4ea,#13301d);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe9e7,#3a1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:light-dark(#fff,#0f1417);padding:40px 20px 32px}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header .wrap{padding:0}
+h1{font:700 clamp(30px,5vw,46px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px}
+header p{margin:0;max-width:62ch;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 6px}
+button{font:600 15px Inter,sans-serif;cursor:pointer}
+.toggle{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid currentColor;background:transparent;color:inherit}
+.toggle:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header .toggle:focus-visible{outline-color:light-dark(#fff,#0f1417)}
+section.q{border-top:1px solid var(--line);padding:34px 0}
+.meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.num{font:700 15px "Space Grotesk",sans-serif;color:var(--acc)}
+.lvl{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--accbg);color:var(--acc)}
+.topic{font-size:13px;color:var(--mute)}
+h2{font:700 22px/1.25 "Space Grotesk",sans-serif;margin:4px 0 12px}
+.stem p{margin:0 0 10px}
+.fig{background:var(--card);border-radius:10px;padding:16px;margin:14px 0}
+.fig svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.fig svg text{fill:var(--ink);font:13px Inter,sans-serif}
+.fig svg .m{fill:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.opts{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.opt{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:400;line-height:1.45}
+.opt b{font-family:"Space Grotesk",sans-serif;color:var(--acc);flex:none;width:1.2em}
+.opt:hover{border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:var(--accbg)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.why{display:none;margin-top:16px;border-left:4px solid var(--ok);background:var(--card);padding:14px 16px;border-radius:0 10px 10px 0}
+.why.on{display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sm{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--acc);background:var(--bg);color:var(--acc)}
+.sm:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ans{display:none;margin:14px 0 0;font:700 17px "Space Grotesk",sans-serif;color:var(--ok)}
+.ans.on{display:block}
+.why h3{font:700 16px "Space Grotesk",sans-serif;margin:0 0 6px;color:var(--ok)}
+.why p{margin:0 0 8px}.why p:last-child{margin:0}
+.why .note{font-size:14px;color:var(--mute)}
+.why h4{font:700 14px Inter,sans-serif;margin:12px 0 4px}
+label.exp{display:block;margin:18px 0 6px;font-size:15px;font-weight:600}
+textarea{width:100%;font:16px/1.5 Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+code,.f{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+footer{border-top:1px solid var(--line);padding:24px 0 48px;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.opt{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Unit 8 · Collectives: exam questions</h1>
+<p>Four multiple-choice questions, two easier and two harder, for the closed-book exam. Each has an explanation line of 1–2 sentences: it is needed for full credit and can earn partial credit with a wrong choice. Pick an option and write your explanation first. Nothing is shown until you press Show answer; Show explanation then opens the full-credit explanation and the partial-credit cases. Notation as in class: p GPUs, n bytes per GPU, start-up cost α per message, β seconds per byte, lg p = log₂ p.</p>
+<div class="bar"><button class="toggle" id="all" type="button" aria-pressed="false">Show all answers</button><button class="toggle" id="reset" type="button">Reset</button></div>
+</div></header>
+
+<main class="wrap" id="qs"></main>
+
+<footer class="wrap">Model used throughout, as in class: non-blocking fat tree, one full-duplex NIC per GPU (one message out and one in at a time), k messages of n bytes through one NIC take k·nβ, each round costs α, adding is free. Parameter server is an extra machine.</footer>
+
+<script>
+{
+const Q=[
+{lvl:"Easier",topic:"Part 1 · which split needs which collective",
+title:"Match each situation to its collective",
+stem:`<p>Four moments in distributed training are listed below. Which option matches every one of them to the communication it needs?</p>`,
+fig:`<div class="scroll"><table><thead><tr><th></th><th>Situation</th></tr></thead><tbody>
+<tr><td><b>A</b></td><td>Data parallelism, end of backward: each GPU has its own full gradient, and all need the sum before the update.</td></tr>
+<tr><td><b>B</b></td><td>FSDP, forward pass of a layer: each GPU stores 1/p of the layer's weights, and running the layer needs all of them.</td></tr>
+<tr><td><b>C</b></td><td>FSDP, end of backward: each GPU has a full gradient but keeps the sum only for its own shard.</td></tr>
+<tr><td><b>D</b></td><td>Pipeline parallelism, stage boundary: stage k hands its activations to stage k+1.</td></tr>
+</tbody></table></div>`,
+opts:["A All-Reduce · B All-Gather · C Reduce-Scatter · D send/recv, point to point",
+"A All-Reduce · B Reduce-Scatter · C All-Gather · D send/recv, point to point",
+"A All-Reduce · B All-Gather · C Reduce-Scatter · D All-Gather",
+"A Reduce-Scatter · B Broadcast · C All-Reduce · D All-to-All"],
+ans:0,
+full:`A and C both add gradients, but in A every GPU needs the whole sum (All-Reduce) while in C each GPU keeps only its own slice (Reduce-Scatter). B only collects weight shards (All-Gather), and D is one stage sending to the next, so it is point to point, not a collective.`,
+partial:`A wrong choice can earn partial credit if the explanation uses the right test, adds or only moves, and where the result ends up, for at least some rows. A typical case is option 2 with a correct reason for A and D.`,
+why:`<p>Option 2 swaps the FSDP pair: the forward pass gathers weights, the backward pass reduce-scatters gradients. Option 3 treats the pipeline hand-off as a collective. Option 4 uses Broadcast for B, but no single GPU holds all the weights in FSDP.</p>`,
+note:`Harder variant: add a fifth row, MoE dispatch (All-to-All), or gradient-norm clipping under FSDP (All-Reduce of one number).`},
+
+{lvl:"Easier",topic:"Part 2 · the α–β model",
+title:"When do start-up and bytes cost the same?",
+stem:`<p>In the α–β model, sending one message of n bytes costs α + nβ. Take α = 5 µs and a 400 Gb/s NIC.</p><p>At about what message size n are the two terms equal, α = nβ?</p>`,
+fig:`<svg viewBox="0 0 520 96" role="img" aria-label="One message: a start-up block alpha followed by a block n times beta that grows with the message size">
+<rect x="20" y="22" width="120" height="40" rx="6" fill="var(--accbg)" stroke="var(--acc)"/>
+<text x="80" y="47" text-anchor="middle">α  start-up</text>
+<rect x="140" y="22" width="360" height="40" rx="6" fill="var(--card)" stroke="var(--mute)" stroke-dasharray="5 4"/>
+<text x="320" y="47" text-anchor="middle">n · β  bytes on the wire (grows with n)</text>
+<text class="m" x="20" y="86">One message, time runs left to right</text></svg>`,
+opts:["About 250 bytes","About 2.5 KB","About 250 KB","About 25 MB"],
+ans:2,
+full:`400 Gb/s is 50 GB/s, so β = 0.02 ns per byte, and α = nβ gives n = α/β = 5 µs / 0.02 ns = 250,000 bytes. Messages much smaller than this are decided by α, much larger ones by nβ.`,
+partial:`Partial credit for the right setup, n = α/β, with a slip in units (bits vs. bytes, ns vs. µs) that leads to another option.`,
+why:`<p>The other options are off by factors of 100 to 1,000, the usual result of those slips. The point for the rest of the unit: a 4-byte gradient norm is all start-up, a 1 GB gradient is all bandwidth.</p>`,
+note:`Harder variant: give 800 Gb/s and α = 2 µs (answer 200 KB).`},
+
+{lvl:"Harder",topic:"Part 2 · how the all-reduce algorithms work",
+title:"Which algorithm is which?",
+stem:`<p>Three all-reduce algorithms, X, Y and Z, run on p = 256 GPUs (lg p = 8) with α = 5 µs and β = 0.02 ns per byte, one NIC per GPU. The table gives the time the α–β model predicts for each, for a 4-byte vector and for a 1 GB vector.</p><p>Which option names X, Y and Z correctly?</p>`,
+fig:`<div class="scroll"><table><thead><tr><th>Algorithm</th><th>n = 4 bytes</th><th>n = 1 GB</th></tr></thead><tbody>
+<tr><td><b>X</b></td><td>40 µs</td><td>160 ms</td></tr>
+<tr><td><b>Y</b></td><td>2.55 ms</td><td>42.4 ms</td></tr>
+<tr><td><b>Z</b></td><td>80 µs</td><td>39.9 ms</td></tr>
+</tbody></table></div>`,
+opts:["X Ring · Y Recursive doubling · Z Rabenseifner",
+"X Recursive doubling · Y Ring · Z Rabenseifner",
+"X Rabenseifner · Y Ring · Z Recursive doubling",
+"X Recursive doubling · Y Rabenseifner · Z Ring"],
+ans:1,
+full:`At 4 bytes only the number of rounds matters: X has the fewest (8α, lg p rounds) and Y the most (510α, 2(p−1) rounds, one chunk around the ring at a time). At 1 GB, X sends the whole vector in each of its lg p rounds, while Y and Z send only about 2n per GPU; Z also needs few rounds, which makes it Rabenseifner (halving, then doubling).`,
+partial:`Partial credit for a wrong option with a correct principle, for example option 4 with a correct argument that X is recursive doubling (fewest rounds, but a full vector every round), or option 1 that correctly says the ring moves the fewest bytes.`,
+why:`<p>The principles behind the table: recursive doubling uses lg p rounds and each round exchanges the whole n bytes, so it is fast for tiny vectors and slow for big ones. The ring uses 2(p−1) rounds of n/p bytes each, so it moves about 2n bytes whatever p is, but pays many start-ups. Rabenseifner does reduce-scatter by recursive halving and all-gather by recursive doubling, 2 lg p rounds and the ring's 2n bytes.</p>
+<p>Y and Z differ by 2.5 ms at 1 GB, exactly the ring's extra start-ups (510α vs. 16α). In this model Rabenseifner never loses to the ring; NCCL's rings win for reasons the model leaves out (topology, pipelining, any p).</p>`,
+note:`No formula needs to be memorised: 40 µs = 8α and 2.55 ms = 510α can be read straight from the parameters. Easier variant: give only the 4-byte column and ask which has the fewest rounds.`},
+
+{lvl:"Harder",topic:"Part 2 · in-network reduction",
+title:"A switch that adds",
+stem:`<p>Instead of an algorithm between GPUs, the switches add the vectors as data passes through them (in-network reduction, as in SHARP). In the class model, non-blocking network and one full-duplex NIC per GPU, which statement about an all-reduce of n bytes on p GPUs is correct?</p>`,
+fig:`<svg viewBox="0 0 520 210" role="img" aria-label="A switch that adds, above four GPUs; each GPU sends its vector up on its own port and receives the sum back down">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>
+<rect x="150" y="14" width="220" height="50" rx="8" fill="var(--accbg)" stroke="var(--acc)" stroke-width="1.5"/>
+<text x="260" y="44" text-anchor="middle">Switch: adds as data passes</text>
+<g id="g"></g>
+</svg>`,
+opts:["It is a parameter server inside the switch, so the p vectors queue at one point: about 2p · nβ, the incast of the parameter server.",
+"Each GPU sends its n bytes up once and receives the sum once, on its own switch port: about half the ring's bytes per GPU, nβ to 2nβ in time, and 2h · α for a switch tree of height h.",
+"The switch removes the bandwidth term: the all-reduce takes 2h · α for any n.",
+"Each GPU still sends about 2n bytes, as in the ring, but in 2h rounds instead of 2(p−1)."],
+ans:1,
+full:`The switch has a port per GPU, so the p vectors arrive in parallel and there is no incast; each GPU sends n once and receives the sum once, about half the ring's 2n. The number of rounds depends on the height of the switch tree (2h), not on p.`,
+partial:`Partial credit for option 1 or 4 with one correct principle, for example that each GPU's bytes still cross its own NIC, or that the rounds no longer grow with p.`,
+why:`<p>Option 1 forgets the per-port parallelism. Option 3 drops the bytes, which still cross every GPU's NIC. Option 4 keeps the ring's bytes, but no GPU forwards other GPUs' chunks any more. If the switch adds while the data streams through, the time is close to nβ; if it waits for whole vectors, 2nβ.</p>`,
+note:`For discussion, not the exam: what it costs, which is switch state per collective, precision of the sum, sharing between jobs, and failures.`}
+];
+const L="ABCD";
+const qs=document.getElementById("qs");
+qs.innerHTML=Q.map((q,i)=>`<section class="q" id="q${i+1}">
+<div class="meta"><span class="num">Question ${i+1}</span><span class="lvl">${q.lvl}</span><span class="topic">${q.topic}</span></div>
+<h2>${q.title}</h2><div class="stem">${q.stem}</div>
+<div class="fig">${q.fig}</div>
+<ul class="opts">${q.opts.map((o,j)=>`<li><button class="opt" type="button" data-q="${i}" data-o="${j}"><b>${L[j]}</b><span>${o}</span></button></li>`).join("")}</ul>
+<label class="exp" for="e${i}">Explain your choice in 1–2 sentences. The explanation is needed for full credit, and it can earn partial credit if the choice is wrong.</label>
+<textarea id="e${i}" rows="3" placeholder="Your explanation"></textarea>
+<div class="ctl"><button class="sm" type="button" data-a="${i}" aria-expanded="false">Show answer</button><button class="sm" type="button" data-x="${i}" aria-expanded="false">Show explanation</button></div>
+<p class="ans" id="a${i}">Answer ${L[q.ans]}</p>
+<div class="why" id="w${i}">
+<h4>Full-credit explanation</h4><p>${q.full}</p>
+<h4>Partial credit</h4><p>${q.partial}</p>
+<h4>Why the other options are wrong</h4>${q.why}
+<p class="note">${q.note}</p></div></section>`).join("");
+
+/* GPUs for question 4 */
+const g=document.getElementById("g");
+g.innerHTML=[0,1,2,3].map(k=>{const x=40+k*120;return `<rect x="${x}" y="150" width="90" height="40" rx="6" fill="var(--card)" stroke="var(--mute)"/><text x="${x+45}" y="175" text-anchor="middle">GPU ${k}</text>
+<line x1="${x+30}" y1="148" x2="${200+k*40}" y2="68" stroke="var(--acc)" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="${210+k*40}" y1="68" x2="${x+60}" y2="148" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>`}).join("")+
+`<text class="m" x="20" y="110">solid: n up</text><text class="m" x="420" y="110">dashed: sum down</text>`;
+
+const qa=i=>qs.querySelectorAll(`.opt[data-q="${i}"]`);
+function ansOn(i,on){document.getElementById("a"+i).classList.toggle("on",on);
+ const btn=qs.querySelector(`[data-a="${i}"]`);btn.textContent=on?"Hide answer":"Show answer";btn.setAttribute("aria-expanded",on);
+ qa(i).forEach(x=>{const o=+x.dataset.o;x.classList.toggle("right",on&&o===Q[i].ans);x.classList.toggle("wrong",on&&o!==Q[i].ans&&x.classList.contains("sel"))})}
+function expOn(i,on){document.getElementById("w"+i).classList.toggle("on",on);
+ const btn=qs.querySelector(`[data-x="${i}"]`);btn.textContent=on?"Hide explanation":"Show explanation";btn.setAttribute("aria-expanded",on)}
+qs.addEventListener("click",e=>{
+ const b=e.target.closest(".opt");
+ if(b){const i=+b.dataset.q;qa(i).forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b)});
+  if(document.getElementById("a"+i).classList.contains("on"))ansOn(i,true);return}
+ const ab=e.target.closest("[data-a]");if(ab){const i=+ab.dataset.a;ansOn(i,!document.getElementById("a"+i).classList.contains("on"));return}
+ const xb=e.target.closest("[data-x]");if(xb){const i=+xb.dataset.x;expOn(i,!document.getElementById("w"+i).classList.contains("on"))}});
+const all=document.getElementById("all");
+function setAll(on){all.setAttribute("aria-pressed",on);all.textContent=on?"Hide all answers":"Show all answers";Q.forEach((_,i)=>{ansOn(i,on);expOn(i,on)})}
+all.addEventListener("click",()=>setAll(all.getAttribute("aria-pressed")!=="true"));
+document.getElementById("reset").addEventListener("click",()=>{qs.querySelectorAll(".opt").forEach(x=>{x.classList.remove("sel");x.setAttribute("aria-pressed","false")});setAll(false)});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
